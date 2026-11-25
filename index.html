@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Daily App Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f4ec; color: #1c2925; font: 1.05rem/1.6 system-ui, sans-serif; }
+    main { width: min(100% - 2.5rem, 57rem); margin: 4rem auto; }
+    h1 { margin: 0 0 1.5rem; font: 500 clamp(3rem, 9vw, 6.5rem)/1 Georgia, serif; letter-spacing: -0.05em; }
+    #status { margin: 0; }
+    ul { list-style: none; padding: 0; margin: 2rem 0; }
+    li { padding: 1rem 0; border-top: 1px solid #a4b5a9; }
+    a { color: #144a37; font-weight: 650; text-underline-offset: 0.2em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    li p { margin: 0.2rem 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Daily App Studio</h1>
+    <p id="status" role="status">Loading app catalog…</p>
+    <noscript>Enable JavaScript to view the app catalog.</noscript>
+    <ul id="apps" aria-label="Published apps"></ul>
+  </main>
+  <script type="module">
+    const status = document.querySelector('#status');
+    const list = document.querySelector('#apps');
+
+    try {
+      const response = await fetch('./catalog.json');
+      if (!response.ok) throw new Error('Catalog unavailable');
+      const apps = await response.json();
+      const fragment = document.createDocumentFragment();
+
+      for (const { slug, title, description } of apps) {
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Invalid app slug');
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `./apps/${slug}/`;
+        link.textContent = title;
+        const summary = document.createElement('p');
+        summary.textContent = description;
+        item.append(link, summary);
+        fragment.append(item);
+      }
+
+      list.append(fragment);
+      status.textContent = apps.length ? `${apps.length} published ${apps.length === 1 ? 'app' : 'apps'}` : 'No apps have been published yet.';
+    } catch {
+      status.textContent = 'The app catalog is temporarily unavailable.';
+    }
+  </script>
+</body>
+</html>
