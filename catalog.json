@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "slug": "row-delta",
+    "title": "Row Delta",
+    "description": "Compare two CSV or TSV exports by row ID and see exactly which cells changed."
+  },
+  {
+    "slug": "intake-grid",
+    "title": "Intake Grid",
+    "description": "Preflight a CSV import for missing headers, blank required fields, and repeated identifiers."
+  },
+  {
+    "slug": "locale-gate",
+    "title": "Locale Gate",
+    "description": "Find missing keys and placeholder drift before shipping a translated interface."
+  },
+  {
+    "slug": "caption-window",
+    "title": "Caption Window",
+    "description": "Flag overlapping cues, unusual caption durations, and malformed timestamps in an SRT file."
+  },
+  {
+    "slug": "clear-queue",
+    "title": "Clear Queue",
+    "description": "Remove known tracking parameters from a list of links before sharing them."
+  },
+  {
+    "slug": "swatch-matrix",
+    "title": "Swatch Matrix",
+    "description": "Check every pair in your design palette against a WCAG contrast threshold."
+  },
+  {
+    "slug": "zone-window",
+    "title": "Zone Window",
+    "description": "Find meeting windows across time zones using each participant’s local working hours."
+  },
+  {
+    "slug": "calendar-uid",
+    "title": "Calendar UID Review",
+    "description": "Compare iCalendar event identities and revisions before importing an updated file."
+  },
+  {
+    "slug": "json-flight",
+    "title": "JSON Flight",
+    "description": "Select a record array inside a JSON document and flatten nested fields into a CSV."
+  },
+  {
+    "slug": "fixture-kit",
+    "title": "Fixture Kit",
+    "description": "Create repeatable JSON test records with a seed, a simple schema, and a fixed date."
+  },
+  {
+    "slug": "print-fit",
+    "title": "Print Fit",
+    "description": "Check print resolution and estimate the crop or margins before sending an image to print."
+  },
+  {
+    "slug": "anchor-ledger",
+    "title": "Anchor Ledger",
+    "description": "Catch missing and duplicate targets in same-page links before publishing an HTML document."
+  }
+]
