@@ -1,5 +1,35 @@
 [
   {
+    "slug": "batch-measure",
+    "title": "Batch Measure",
+    "description": "Scale a recipe to a new serving count, including mixed fractions and common fraction symbols."
+  },
+  {
+    "slug": "time-ledger",
+    "title": "Time Ledger",
+    "description": "Find missing time and double-counted entries in a single day’s activity log."
+  },
+  {
+    "slug": "deadline-track",
+    "title": "Deadline Track",
+    "description": "Work backward from a delivery deadline to find when each task has to start."
+  },
+  {
+    "slug": "name-pass",
+    "title": "Name Pass",
+    "description": "Plan sequential filenames and catch collisions before renaming a batch."
+  },
+  {
+    "slug": "card-match",
+    "title": "Card Match",
+    "description": "Find contact cards that share an email address and review them before importing an address book."
+  },
+  {
+    "slug": "byte-twins",
+    "title": "Byte Twins",
+    "description": "Find exact duplicate files by content, even when their filenames differ."
+  },
+  {
     "slug": "row-delta",
     "title": "Row Delta",
     "description": "Compare two CSV or TSV exports by row ID and see exactly which cells changed."
