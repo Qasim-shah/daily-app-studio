@@ -1,0 +1,47 @@
+import { csvRows } from './common.mjs';
+
+function parse(time) {
+  const result = time.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  if (!result) throw new Error('Enter 24-hour times such as 18:30.');
+  return Number(result[1]) * 60 + Number(result[2]);
+}
+function display(time) {
+  const days = Math.floor(time / 1440);
+  const hours = String(Math.floor((time % 1440) / 60)).padStart(2, '0');
+  const mins = String(time % 60).padStart(2, '0');
+  return hours + ':' + mins + (days ? ' (+' + days + ' day)' : '');
+}
+
+export function solve({ segments, start, stop }) {
+  const beginning = parse(start);
+  let hard = stop ? parse(stop) : null;
+  if (hard !== null && hard < beginning) hard += 1440;
+  const values = csvRows(segments);
+  if (values.length > 100) throw new Error('Use up to 100 agenda items.');
+  let next = beginning;
+  const rows = values.map(([title, minutes, owner = '', ...extra], index) => {
+    const length = Number(minutes);
+    if (!title.trim() || !Number.isInteger(length) || length < 1 || length > 480 || extra.length) throw new Error('Line ' + (index + 1) + ' needs a segment and 1 to 480 minutes.');
+    const from = next;
+    next += length;
+    return [title, display(from), display(next), length, owner];
+  });
+  const note = hard === null ? '' : next > hard ? 'Runs ' + (next - hard) + ' minutes past the hard stop.' :
+    next === hard ? 'Ends at the hard stop.' : (hard - next) + ' minutes remain before the hard stop.';
+  return {
+    summary: rows.length + ' segments · ' + (next - beginning) + ' minutes · Ends ' + display(next),
+    note,
+    columns: ['Segment', 'Starts', 'Ends', 'Minutes', 'Lead'], rows
+  };
+}
+export const app = {
+  slug: 'run-sheet', title: 'Run Sheet', theme: 'blue', action: 'Build run sheet',
+  description: 'Build a timed run of show and check whether your agenda fits the venue’s hard stop.',
+  fields: [
+    { id: 'segments', label: 'Agenda items', kind: 'area', help: 'One segment, minutes, and optional lead per line. Include breaks as their own segments.' },
+    { id: 'start', label: 'Event start', kind: 'time' },
+    { id: 'stop', label: 'Hard stop', kind: 'time', help: 'Optional. An earlier clock time is interpreted as the next day.' }
+  ],
+  sample: { segments: 'Doors,20,Front desk\nWelcome,10,Host\nPanel,50,Moderator\nBreak,10\nWorkshop,40,Facilitator', start: '18:00', stop: '20:00' },
+  solve
+};

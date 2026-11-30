@@ -1,5 +1,35 @@
 [
   {
+    "slug": "alt-inventory",
+    "title": "Alt Inventory",
+    "description": "Make a review list of missing and empty image descriptions in a supplied HTML page."
+  },
+  {
+    "slug": "raw-pair",
+    "title": "RAW Pair List",
+    "description": "Find RAW photos without a matching JPEG, and JPEGs without a matching RAW."
+  },
+  {
+    "slug": "reading-pace",
+    "title": "Reading Pace",
+    "description": "Turn a book deadline and your remaining pages into a day-by-day reading plan."
+  },
+  {
+    "slug": "run-sheet",
+    "title": "Run Sheet",
+    "description": "Build a timed run of show and check whether your agenda fits the venue’s hard stop."
+  },
+  {
+    "slug": "box-fit",
+    "title": "Box Fit",
+    "description": "Compare box sizes for one item, allowing for protective padding and rotation."
+  },
+  {
+    "slug": "term-sheet",
+    "title": "Term Sheet",
+    "description": "Check a draft against your team’s preferred terminology before a client handoff."
+  },
+  {
     "slug": "batch-measure",
     "title": "Batch Measure",
     "description": "Scale a recipe to a new serving count, including mixed fractions and common fraction symbols."
