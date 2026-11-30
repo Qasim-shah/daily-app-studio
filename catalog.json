@@ -1,5 +1,35 @@
 [
   {
+    "slug": "round-robin",
+    "title": "Round Robin",
+    "description": "Schedule a club tournament in rounds with court slots and byes for odd rosters."
+  },
+  {
+    "slug": "cut-draft",
+    "title": "Cut Draft",
+    "description": "Arrange stock lengths into a cut list that accounts for material lost to the blade."
+  },
+  {
+    "slug": "chore-rotation",
+    "title": "Chore Rotation",
+    "description": "Create a shared chore schedule that balances workload and respects who can do each task."
+  },
+  {
+    "slug": "code-check",
+    "title": "Barcode Digit Check",
+    "description": "Preflight GTIN check digits in a batch of product identifiers before importing a catalog."
+  },
+  {
+    "slug": "version-order",
+    "title": "Version Order",
+    "description": "Order semantic versions correctly when a release list mixes stable and prerelease builds."
+  },
+  {
+    "slug": "sequence-check",
+    "title": "Sequence Check",
+    "description": "Find missing ranges and repeated IDs in a numbered list of records."
+  },
+  {
     "slug": "alt-inventory",
     "title": "Alt Inventory",
     "description": "Make a review list of missing and empty image descriptions in a supplied HTML page."
