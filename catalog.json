@@ -1,5 +1,45 @@
 [
   {
+    "slug": "column-map",
+    "title": "Column Map",
+    "description": "Prepare a CSV for another system by choosing, renaming, and ordering its columns."
+  },
+  {
+    "slug": "lookup-fill",
+    "title": "Lookup Fill",
+    "description": "Add reference fields to a CSV while retaining unmatched records for review."
+  },
+  {
+    "slug": "shape-review",
+    "title": "Shape Review",
+    "description": "See which fields appear in an array of JSON records, which are missing, and which mix types."
+  },
+  {
+    "slug": "choice-tally",
+    "title": "Choice Tally",
+    "description": "Summarize a checkbox question from a survey export, counting each option once per response."
+  },
+  {
+    "slug": "group-pivot",
+    "title": "Group Pivot",
+    "description": "Summarize a CSV by two categories and export the resulting counts or sums."
+  },
+  {
+    "slug": "series-unfold",
+    "title": "Series Unfold",
+    "description": "Turn repeated measure columns into one series of observations for charts and imports."
+  },
+  {
+    "slug": "timestamp-desk",
+    "title": "Timestamp Desk",
+    "description": "Normalize offset-bearing timestamps to UTC and show their wall time in a chosen time zone."
+  },
+  {
+    "slug": "review-sample",
+    "title": "Review Sample",
+    "description": "Draw a reproducible sample from a CSV while keeping each group’s share approximately proportional."
+  },
+  {
     "slug": "outline-check",
     "title": "Outline Check",
     "description": "Inspect the heading structure of finished HTML before handing over a page."
