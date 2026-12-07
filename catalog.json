@@ -1,5 +1,45 @@
 [
   {
+    "slug": "hash-snapshot",
+    "title": "Hash Snapshot",
+    "description": "Create a SHA-256 manifest and compare selected files against a previous copy."
+  },
+  {
+    "slug": "photo-contact",
+    "title": "Photo Contact",
+    "description": "Lay out selected photos on one contact sheet with numbered filename captions."
+  },
+  {
+    "slug": "image-export",
+    "title": "Image Export",
+    "description": "Resize a local image to fit a pixel limit and export a fresh PNG or JPEG."
+  },
+  {
+    "slug": "label-layout",
+    "title": "Label Layout",
+    "description": "Lay out a list of labels on A4 or Letter paper and download a printable sheet."
+  },
+  {
+    "slug": "asset-budget",
+    "title": "Asset Budget",
+    "description": "Compare the sizes of selected files with per-file and total delivery limits."
+  },
+  {
+    "slug": "caption-prose",
+    "title": "Caption Prose",
+    "description": "Turn SRT captions into a readable transcript, joining brief gaps and removing repeated roll-up lines."
+  },
+  {
+    "slug": "tile-plan",
+    "title": "Tile Plan",
+    "description": "Calculate numbered page windows for printing a large poster with overlaps."
+  },
+  {
+    "slug": "form-labels",
+    "title": "Form Labels",
+    "description": "Check pasted HTML form fields for visible or programmatic naming and broken label references."
+  },
+  {
     "slug": "decision-score",
     "title": "Decision Score",
     "description": "Compare options against a shared set of weighted criteria and see how each score contributes."
