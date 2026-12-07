@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encoding Proof Support</title>
+<link rel="stylesheet" href="support.css">
+<main>
+<h1>Encoding Proof</h1>
+<p>Inspect a plain text file and prepare a verified UTF-8 copy.</p>
+<ol>
+<li>Open a file up to 4 MiB. The automatic choice uses a recognized byte-order mark or checks UTF-8.</li>
+<li>Choose the original encoding if needed. Review the decoded preview, byte-prefix evidence, and line endings. A successful check means the decoded text can reproduce the original bytes.</li>
+<li>Choose whether the new UTF-8 file needs a byte-order mark. Prepare the text and a separate conversion proof to share.</li>
+</ol>
+<p>Supported source formats include Windows-1252, UTF-8, and both UTF-16 byte orders.</p>
+<p><a href="privacy.html">Privacy policy</a></p>
+<p>For help, <a href="https://github.com/Qasim-shah/daily-app-studio/issues/new">open a public issue</a>. Use the café orders example instead of posting a private file.</p>
+</main>
