@@ -1,5 +1,45 @@
 [
   {
+    "slug": "outline-check",
+    "title": "Outline Check",
+    "description": "Inspect the heading structure of finished HTML before handing over a page."
+  },
+  {
+    "slug": "redirect-sketch",
+    "title": "Redirect Sketch",
+    "description": "Review a planned set of redirects for cycles, multiple hops, and destinations outside your route list."
+  },
+  {
+    "slug": "social-head",
+    "title": "Social Head",
+    "description": "Draft Open Graph and X card tags with a text preview before sharing a page."
+  },
+  {
+    "slug": "feed-audit",
+    "title": "Feed Audit",
+    "description": "Check an RSS 2.0 feed file for channel fields, reused item identifiers, and date problems."
+  },
+  {
+    "slug": "table-paste",
+    "title": "Table Paste",
+    "description": "Turn a pasted spreadsheet or delimited file into a Markdown table with safe literal cell text."
+  },
+  {
+    "slug": "cue-shift",
+    "title": "Cue Shift",
+    "description": "Move all cues in an SRT file earlier or later and download the retimed file."
+  },
+  {
+    "slug": "book-fold",
+    "title": "Book Fold",
+    "description": "Lay out the page order for a saddle-fold booklet, including blank pages and duplex sides."
+  },
+  {
+    "slug": "calendar-blocks",
+    "title": "Calendar Blocks",
+    "description": "Turn a day plan into calendar events using a fixed UTC offset."
+  },
+  {
     "slug": "round-robin",
     "title": "Round Robin",
     "description": "Schedule a club tournament in rounds with court slots and byes for odd rosters."
