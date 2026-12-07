@@ -1,5 +1,45 @@
 [
   {
+    "slug": "route-profile",
+    "title": "Route Profile",
+    "description": "Plot distance and elevation from a local GPX track and save the profile as an image."
+  },
+  {
+    "slug": "coordinate-notes",
+    "title": "Coordinate Notes",
+    "description": "Convert labeled coordinates between signed decimal degrees and degrees, minutes, and seconds."
+  },
+  {
+    "slug": "audio-cut",
+    "title": "Audio Cut",
+    "description": "Choose a portion of a local audio file, preview the result, and download it as a PCM WAV."
+  },
+  {
+    "slug": "bookmark-audit",
+    "title": "Bookmark Audit",
+    "description": "Find repeated web bookmarks and other link types in a browser’s HTML export."
+  },
+  {
+    "slug": "language-review",
+    "title": "Language Review",
+    "description": "Check document and section language tags and writing-direction declarations in HTML."
+  },
+  {
+    "slug": "cron-preview",
+    "title": "Cron Preview",
+    "description": "Preview the next UTC run times for a standard five-field cron schedule."
+  },
+  {
+    "slug": "webvtt-draft",
+    "title": "WebVTT Draft",
+    "description": "Turn a timed cue list into a browser-ready WebVTT caption file."
+  },
+  {
+    "slug": "fret-map",
+    "title": "Fret Map",
+    "description": "Find a set of note names on a stringed instrument’s custom tuning."
+  },
+  {
     "slug": "distribution-plot",
     "title": "Distribution Plot",
     "description": "See the distribution of a numeric series using your chosen number of bins, then save the chart."
