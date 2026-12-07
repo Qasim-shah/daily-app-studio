@@ -1,5 +1,45 @@
 [
   {
+    "slug": "distribution-plot",
+    "title": "Distribution Plot",
+    "description": "See the distribution of a numeric series using your chosen number of bins, then save the chart."
+  },
+  {
+    "slug": "table-access",
+    "title": "Table Access",
+    "description": "Inspect HTML data tables for captions, headings, and broken header references."
+  },
+  {
+    "slug": "encoding-desk",
+    "title": "Encoding Desk",
+    "description": "Convert UTF-8, Windows-1252 or UTF-16 text files into a downloadable UTF-8 copy."
+  },
+  {
+    "slug": "draft-merge",
+    "title": "Draft Merge",
+    "description": "Fill a plain-text template from CSV rows and download the drafts for review."
+  },
+  {
+    "slug": "paint-surface",
+    "title": "Paint Surface",
+    "description": "Estimate paint from wall dimensions, openings, coat count, and the coverage on your product label."
+  },
+  {
+    "slug": "gear-table",
+    "title": "Gear Table",
+    "description": "Compare drivetrain gear pairs by distance per pedal turn and speed at a chosen cadence."
+  },
+  {
+    "slug": "type-ramp",
+    "title": "Type Ramp",
+    "description": "Create a fluid type scale with CSS clamp values and preview it in your browser."
+  },
+  {
+    "slug": "variant-grid",
+    "title": "Variant Grid",
+    "description": "Build a reviewable CSV of product option combinations with consistent draft SKU identifiers."
+  },
+  {
     "slug": "room-assign",
     "title": "Room Assign",
     "description": "Match simultaneous sessions to available rooms by capacity and equipment requirements."
