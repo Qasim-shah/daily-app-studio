@@ -1,5 +1,45 @@
 [
   {
+    "slug": "connection-check",
+    "title": "Connection Check",
+    "description": "Calculate transfer buffers from an itinerary with explicit time offsets and your own minimum times."
+  },
+  {
+    "slug": "grocery-rollup",
+    "title": "Grocery Rollup",
+    "description": "Combine ingredients from multiple recipes into one list using exact-name grouping and compatible metric units."
+  },
+  {
+    "slug": "ending-audit",
+    "title": "Ending Audit",
+    "description": "Find mixed CRLF, LF and CR line endings and missing final newlines in selected text files."
+  },
+  {
+    "slug": "token-export",
+    "title": "Token Export",
+    "description": "Convert a token list into CSS custom properties, with alias validation and a preview."
+  },
+  {
+    "slug": "copy-limits",
+    "title": "Copy Limits",
+    "description": "Preflight text batches against a chosen grapheme, UTF-16, or UTF-8 limit."
+  },
+  {
+    "slug": "gauge-fit",
+    "title": "Gauge Fit",
+    "description": "Convert a measured swatch into stitch and row counts, accounting for pattern repeats."
+  },
+  {
+    "slug": "bed-grid",
+    "title": "Bed Grid",
+    "description": "Sketch a rectangular garden bed using the row spacing, plant spacing, and margins you choose."
+  },
+  {
+    "slug": "meter-click",
+    "title": "Meter Click",
+    "description": "Play a metronome with a custom beats-per-bar count and accents for practice."
+  },
+  {
     "slug": "release-digest",
     "title": "Release Digest",
     "description": "Group conventional commit subjects into a Markdown release draft for editing."
