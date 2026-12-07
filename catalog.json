@@ -1,5 +1,45 @@
 [
   {
+    "slug": "photo-palette",
+    "title": "Photo Palette",
+    "description": "Sample the dominant colors of a local image and export them as CSS variables."
+  },
+  {
+    "slug": "reference-index",
+    "title": "Reference Index",
+    "description": "Find repeated citation keys and DOI references in a BibTeX export."
+  },
+  {
+    "slug": "response-summary",
+    "title": "Response Summary",
+    "description": "Summarize request volume, error counts, and response duration per route from a local CSV."
+  },
+  {
+    "slug": "incident-line",
+    "title": "Incident Line",
+    "description": "Combine timestamped service notes into a chronological incident timeline for handoff."
+  },
+  {
+    "slug": "clip-frames",
+    "title": "Clip Frames",
+    "description": "Translate non-drop-frame editing timecodes into exact frame counts for handoffs."
+  },
+  {
+    "slug": "contact-export",
+    "title": "Contact Export",
+    "description": "Create a vCard file from a simple contact list for a local address-book import."
+  },
+  {
+    "slug": "checklist-print",
+    "title": "Checklist Print",
+    "description": "Create a printable sign-off sheet with grouped checks and space for notes."
+  },
+  {
+    "slug": "file-format",
+    "title": "File Format",
+    "description": "Check whether common file extensions match the recognizable signatures in selected files."
+  },
+  {
     "slug": "route-profile",
     "title": "Route Profile",
     "description": "Plot distance and elevation from a local GPX track and save the profile as an image."
