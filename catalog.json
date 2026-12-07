@@ -1,5 +1,45 @@
 [
   {
+    "slug": "decision-score",
+    "title": "Decision Score",
+    "description": "Compare options against a shared set of weighted criteria and see how each score contributes."
+  },
+  {
+    "slug": "choice-runoff",
+    "title": "Choice Runoff",
+    "description": "Count rankings for an informal group choice and follow how ballots transfer each round."
+  },
+  {
+    "slug": "slot-board",
+    "title": "Slot Board",
+    "description": "Compare availability votes and see which attendees are missing from each proposed slot."
+  },
+  {
+    "slug": "spoken-pace",
+    "title": "Spoken Pace",
+    "description": "Estimate spoken time per script section using your reading pace and planned pauses."
+  },
+  {
+    "slug": "team-draw",
+    "title": "Team Draw",
+    "description": "Divide a roster into similarly sized groups using experience ratings as a balancing signal."
+  },
+  {
+    "slug": "load-check",
+    "title": "Load Check",
+    "description": "Compare each teammate’s planned work against their available hours for a period."
+  },
+  {
+    "slug": "action-minutes",
+    "title": "Action Minutes",
+    "description": "Extract assigned checklist items from Markdown meeting notes into a handoff CSV."
+  },
+  {
+    "slug": "recall-cards",
+    "title": "Recall Cards",
+    "description": "Study from a two-column CSV. Reveal one card at a time and retry cards you want to practice again."
+  },
+  {
     "slug": "column-map",
     "title": "Column Map",
     "description": "Prepare a CSV for another system by choosing, renaming, and ordering its columns."
