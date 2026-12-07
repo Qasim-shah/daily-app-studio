@@ -1,5 +1,45 @@
 [
   {
+    "slug": "door-check",
+    "title": "Door Check",
+    "description": "Check people in from an event roster and export attendance for handoff."
+  },
+  {
+    "slug": "backlog-frontier",
+    "title": "Backlog Frontier",
+    "description": "Identify backlog items that trade off impact and effort, and see which are outperformed on both."
+  },
+  {
+    "slug": "boundary-cases",
+    "title": "Boundary Cases",
+    "description": "Generate integer test cases just inside, on, and just outside inclusive field limits."
+  },
+  {
+    "slug": "habit-week",
+    "title": "Habit Week",
+    "description": "Track weekly habits in your browser and export the checked days."
+  },
+  {
+    "slug": "word-frequency",
+    "title": "Word Frequency",
+    "description": "Review common words in a draft with locale-aware tokenization and your own stop list."
+  },
+  {
+    "slug": "lap-notes",
+    "title": "Lap Notes",
+    "description": "Record labeled laps with split and total times, then download the session log."
+  },
+  {
+    "slug": "grid-layout",
+    "title": "Grid Layout",
+    "description": "Preview a column layout and generate CSS for smaller and larger viewports."
+  },
+  {
+    "slug": "barcode-card",
+    "title": "Barcode Card",
+    "description": "Generate a local Code 39 PNG with a human-readable identifier below the bars."
+  },
+  {
     "slug": "grade-target",
     "title": "Grade Target",
     "description": "See what average is needed on remaining coursework using your grading weights and target."
