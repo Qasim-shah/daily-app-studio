@@ -1,5 +1,45 @@
 [
   {
+    "slug": "grade-target",
+    "title": "Grade Target",
+    "description": "See what average is needed on remaining coursework using your grading weights and target."
+  },
+  {
+    "slug": "seed-calendar",
+    "title": "Seed Calendar",
+    "description": "Turn your chosen frost date and planting offsets into a succession calendar."
+  },
+  {
+    "slug": "print-mono",
+    "title": "Print Mono",
+    "description": "Prepare a compact black-and-white image for a monochrome or thermal printer."
+  },
+  {
+    "slug": "process-yield",
+    "title": "Process Yield",
+    "description": "Compare first-pass acceptance across process stages and review a combined yield estimate."
+  },
+  {
+    "slug": "coverage-roster",
+    "title": "Coverage Roster",
+    "description": "Check a day’s station assignments for staffing gaps and people booked in two places at once."
+  },
+  {
+    "slug": "service-dates",
+    "title": "Service Dates",
+    "description": "Sort service or replacement dates into overdue, due soon, and later groups."
+  },
+  {
+    "slug": "print-calibrator",
+    "title": "Print Calibrator",
+    "description": "Generate a printable reference ruler and square for checking a printer’s output scale."
+  },
+  {
+    "slug": "delimited-dialect",
+    "title": "Delimited Dialect",
+    "description": "Convert a plain-text table with tabs, semicolons, commas, or pipes to spreadsheet-ready CSV."
+  },
+  {
     "slug": "photo-palette",
     "title": "Photo Palette",
     "description": "Sample the dominant colors of a local image and export them as CSS variables."
