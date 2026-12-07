@@ -1,5 +1,45 @@
 [
   {
+    "slug": "release-digest",
+    "title": "Release Digest",
+    "description": "Group conventional commit subjects into a Markdown release draft for editing."
+  },
+  {
+    "slug": "sitemap-review",
+    "title": "Sitemap Review",
+    "description": "Inspect a sitemap URL list for repeats, off-host entries, and unusable links."
+  },
+  {
+    "slug": "footnote-check",
+    "title": "Footnote Check",
+    "description": "Find missing, repeated, and unused Markdown footnote definitions before handing off a draft."
+  },
+  {
+    "slug": "credit-sheet",
+    "title": "Credit Sheet",
+    "description": "Turn asset credits into a Markdown handoff with titles, creators, sources, and license notes."
+  },
+  {
+    "slug": "rehearsal-clock",
+    "title": "Rehearsal Clock",
+    "description": "Run a sequence of timed rehearsal stages with pause, resume, and an automatic handoff to the next stage."
+  },
+  {
+    "slug": "stock-counter",
+    "title": "Stock Counter",
+    "description": "Count stock against an inventory CSV and export discrepancies when you finish."
+  },
+  {
+    "slug": "waitlist-seat",
+    "title": "Waitlist Seats",
+    "description": "Allocate a fixed number of open seats to whole groups on a waitlist."
+  },
+  {
+    "slug": "page-pick",
+    "title": "Page Pick",
+    "description": "Validate and compress a custom selection of pages for a print or export dialog."
+  },
+  {
     "slug": "hash-snapshot",
     "title": "Hash Snapshot",
     "description": "Create a SHA-256 manifest and compare selected files against a previous copy."
