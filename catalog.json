@@ -1,5 +1,25 @@
 [
   {
+    "slug": "signature-block",
+    "title": "Signature Block",
+    "description": "Create a small HTML email signature from your name, role, and contact details."
+  },
+  {
+    "slug": "unit-compare",
+    "title": "Unit Compare",
+    "description": "Compare package prices on the same weight, volume, or item-count basis."
+  },
+  {
+    "slug": "shortcut-review",
+    "title": "Shortcut Review",
+    "description": "Compare shortcut chords in one project and flag assignments that share the same scope or a global binding."
+  },
+  {
+    "slug": "copy-diff",
+    "title": "Copy Diff",
+    "description": "Review additions and removals between two text drafts, then save a line-by-line comparison."
+  },
+  {
     "slug": "door-check",
     "title": "Door Check",
     "description": "Check people in from an event roster and export attendance for handoff."
