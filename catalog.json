@@ -1,5 +1,45 @@
 [
   {
+    "slug": "room-assign",
+    "title": "Room Assign",
+    "description": "Match simultaneous sessions to available rooms by capacity and equipment requirements."
+  },
+  {
+    "slug": "equipment-window",
+    "title": "Equipment Window",
+    "description": "Find times when simultaneous reservations exceed the equipment on hand."
+  },
+  {
+    "slug": "kit-check",
+    "title": "Kit Check",
+    "description": "Multiply kit component lists by planned quantities and compare the totals with stock."
+  },
+  {
+    "slug": "tolerance-table",
+    "title": "Tolerance Table",
+    "description": "Compare inspection measurements with user-supplied lower and upper tolerance limits."
+  },
+  {
+    "slug": "support-window",
+    "title": "Support Window",
+    "description": "Count staffed minutes between a ticket’s arrival and first reply, excluding weekends and chosen closures."
+  },
+  {
+    "slug": "config-coverage",
+    "title": "Config Coverage",
+    "description": "Find which dotenv variable names are shared, missing, or repeated between two local text files."
+  },
+  {
+    "slug": "schema-card",
+    "title": "Schema Card",
+    "description": "Turn a small field specification into a JSON Schema for a flat record."
+  },
+  {
+    "slug": "review-desk",
+    "title": "Review Desk",
+    "description": "Walk through a local item list, record a decision for each item, and export the queue."
+  },
+  {
     "slug": "connection-check",
     "title": "Connection Check",
     "description": "Calculate transfer buffers from an itinerary with explicit time offsets and your own minimum times."
