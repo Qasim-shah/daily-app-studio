@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timestamp Reconcile Support</title>
+<link rel="stylesheet" href="support.css">
+<main>
+<h1>Timestamp Reconcile</h1>
+<p>Normalize timestamps and preserve exceptions alongside converted rows.</p>
+<ol>
+<li>Paste or open a UTF-8 text file with one timestamp per line. Choose source and destination IANA time zones.</li>
+<li>Read converted rows and inspect repeated wall times. Select the correct UTC occurrence using evidence from the original export.</li>
+<li>Prepare a CSV report with every line, including skipped or invalid times and unresolved alternate candidates.</li>
+</ol>
+<p>Zone data comes from your iPhone. The app keeps ambiguous lines unresolved until you choose an occurrence.</p>
+<p><a href="privacy.html">Privacy policy</a></p>
+<p>For help, <a href="https://github.com/Qasim-shah/daily-app-studio/issues/new">open a public issue</a>. Use the bundled example instead of sharing private timestamps.</p>
+</main>
