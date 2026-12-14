@@ -1,5 +1,25 @@
 [
   {
+    "slug": "geojson-ring-check",
+    "title": "GeoJSON Ring Check",
+    "description": "Review GeoJSON polygon rings for invalid positions, open paths, and incorrect winding before a map handoff."
+  },
+  {
+    "slug": "obj-mesh-inventory",
+    "title": "OBJ Mesh Inventory",
+    "description": "Review the polygon counts, referenced bounds and invalid face indexes in a text OBJ model."
+  },
+  {
+    "slug": "stereo-balance-audit",
+    "title": "Stereo Balance Audit",
+    "description": "Measure left and right signal levels in a stereo audio file and flag imbalances beyond a chosen threshold."
+  },
+  {
+    "slug": "rate-rollup",
+    "title": "Rate Rollup",
+    "description": "Combine rates from groups with different sample sizes and compare the pooled result with the mean of individual rows."
+  },
+  {
     "slug": "wip-age-board",
     "title": "WIP Age Board",
     "description": "See how long open work has spent in progress and flag items past a configurable age threshold."
