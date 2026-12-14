@@ -1,5 +1,20 @@
 [
   {
+    "slug": "install-manifest-check",
+    "title": "Install Manifest Check",
+    "description": "Resolve a web app manifest’s launch path, navigation scope and icon declarations before deployment."
+  },
+  {
+    "slug": "responsive-image-coverage",
+    "title": "Responsive Image Coverage",
+    "description": "Check whether your declared image widths cover the display sizes and pixel densities you expect."
+  },
+  {
+    "slug": "timestamp-gap-audit",
+    "title": "Timestamp Gap Audit",
+    "description": "Find absent, duplicate and off-cadence readings in a regularly sampled timestamp export."
+  },
+  {
     "slug": "geojson-ring-check",
     "title": "GeoJSON Ring Check",
     "description": "Review GeoJSON polygon rings for invalid positions, open paths, and incorrect winding before a map handoff."
