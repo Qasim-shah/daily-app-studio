@@ -1,5 +1,20 @@
 [
   {
+    "slug": "svg-sizing-desk",
+    "title": "SVG Sizing Desk",
+    "description": "Review declared SVG sizes, viewBox ratios, and scaling behavior before handing off a batch of assets."
+  },
+  {
+    "slug": "cue-sheet-export",
+    "title": "Cue Sheet Export",
+    "description": "Convert Audacity track labels to a CUE sheet for a single continuous WAV recording."
+  },
+  {
+    "slug": "part-where-used",
+    "title": "Part Where Used",
+    "description": "Find every assembly affected by a component change and roll up the number used along nested assembly paths."
+  },
+  {
     "slug": "image-metadata-audit",
     "title": "Image Metadata Audit",
     "description": "Check chosen JPEGs for EXIF and a GPS directory before you share them. The files stay on this device."
