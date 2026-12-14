@@ -1,5 +1,20 @@
 [
   {
+    "slug": "peer-review-assign",
+    "title": "Peer Review Assign",
+    "description": "Allocate workshop submissions to reviewers while respecting workload limits and optional group exclusions."
+  },
+  {
+    "slug": "survey-branch-check",
+    "title": "Survey Branch Check",
+    "description": "Inspect a survey’s skip logic for unreachable questions, missing destinations, and loops."
+  },
+  {
+    "slug": "focus-order-review",
+    "title": "Focus Order Review",
+    "description": "Preview a static HTML fragment’s keyboard tab order and identify markup that changes it."
+  },
+  {
     "slug": "chord-sheet-transpose",
     "title": "Chord Sheet Transpose",
     "description": "Change the key of an inline ChordPro lead sheet, including slash chord bass notes."
