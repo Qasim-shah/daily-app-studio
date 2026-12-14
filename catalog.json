@@ -1,5 +1,25 @@
 [
   {
+    "slug": "share-total",
+    "title": "Share Total",
+    "description": "Round category percentages to a fixed precision while keeping every group’s displayed shares at 100%."
+  },
+  {
+    "slug": "responsibility-check",
+    "title": "Responsibility Check",
+    "description": "Review a RACI responsibility matrix for missing owners, overlapping accountability, and repeated assignments."
+  },
+  {
+    "slug": "doc-move-links",
+    "title": "Doc Move Links",
+    "description": "Plan a document move and see how to rewrite its relative links before changing the file path."
+  },
+  {
+    "slug": "release-asset-matrix",
+    "title": "Release Asset Matrix",
+    "description": "Compare release filenames against the platforms and artifact names expected for a handoff."
+  },
+  {
     "slug": "join-preview",
     "title": "Join Preview",
     "description": "Estimate a CSV join’s output size and see which duplicate keys or unmatched records need review."
