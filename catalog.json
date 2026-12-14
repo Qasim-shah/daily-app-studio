@@ -1,5 +1,25 @@
 [
   {
+    "slug": "join-preview",
+    "title": "Join Preview",
+    "description": "Estimate a CSV join’s output size and see which duplicate keys or unmatched records need review."
+  },
+  {
+    "slug": "unicode-key-check",
+    "title": "Unicode Key Check",
+    "description": "Find identifiers that collapse to the same key under Unicode normalization before you import a table."
+  },
+  {
+    "slug": "tempo-map-export",
+    "title": "Tempo Map Export",
+    "description": "Turn bar-by-bar tempo and meter changes into a Standard MIDI timing track for project handoff."
+  },
+  {
+    "slug": "stereo-path-check",
+    "title": "Stereo Path Check",
+    "description": "Create a stereo WAV with isolated left and right tones to check channel routing in an editor or playback device."
+  },
+  {
     "slug": "sprite-grid-index",
     "title": "Sprite Grid Index",
     "description": "Overlay frame boundaries on a sprite sheet and export a JSON texture atlas for a uniform grid."
