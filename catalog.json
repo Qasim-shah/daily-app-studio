@@ -1,5 +1,25 @@
 [
   {
+    "slug": "episode-chapters",
+    "title": "Episode Chapters",
+    "description": "Validate podcast chapter times against your episode length and export a Podcasting 2.0 JSON chapter file."
+  },
+  {
+    "slug": "placeholder-sweep",
+    "title": "Placeholder Sweep",
+    "description": "Find unresolved template fields and drafting notes before sharing a Markdown or plain-text document."
+  },
+  {
+    "slug": "trial-run-order",
+    "title": "Trial Run Order",
+    "description": "Plan a small full-factorial experiment with repeatable randomization and a worksheet for recording results."
+  },
+  {
+    "slug": "speaker-handoff",
+    "title": "Speaker Handoff",
+    "description": "Replace transcript speaker codes with preferred names and review unlabeled turns before export."
+  },
+  {
     "slug": "share-total",
     "title": "Share Total",
     "description": "Round category percentages to a fixed precision while keeping every group’s displayed shares at 100%."
