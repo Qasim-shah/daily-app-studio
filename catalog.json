@@ -1,5 +1,25 @@
 [
   {
+    "slug": "chord-sheet-transpose",
+    "title": "Chord Sheet Transpose",
+    "description": "Change the key of an inline ChordPro lead sheet, including slash chord bass notes."
+  },
+  {
+    "slug": "transparent-trim",
+    "title": "Transparent Trim",
+    "description": "Crop an image to its visible bounds and add consistent transparent padding for a PNG handoff."
+  },
+  {
+    "slug": "pixel-change-map",
+    "title": "Pixel Change Map",
+    "description": "Find the visible differences between aligned images and download a highlighted pixel map."
+  },
+  {
+    "slug": "run-chart",
+    "title": "Run Chart",
+    "description": "Plot ordered measurements and highlight long stretches above or below a baseline median."
+  },
+  {
     "slug": "episode-chapters",
     "title": "Episode Chapters",
     "description": "Validate podcast chapter times against your episode length and export a Podcasting 2.0 JSON chapter file."
