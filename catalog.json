@@ -1,5 +1,20 @@
 [
   {
+    "slug": "screenshot-pinboard",
+    "title": "Screenshot Pinboard",
+    "description": "Place numbered notes on a screenshot and export a single annotated image for a client or QA handoff."
+  },
+  {
+    "slug": "json-patch-review",
+    "title": "JSON Patch Review",
+    "description": "Compare two JSON documents and export the add, remove, and replace operations as an RFC 6902 patch."
+  },
+  {
+    "slug": "pair-coverage",
+    "title": "Pair Coverage",
+    "description": "Compare an executed test matrix against the declared parameter values and list pairs still untested."
+  },
+  {
     "slug": "peer-review-assign",
     "title": "Peer Review Assign",
     "description": "Allocate workshop submissions to reviewers while respecting workload limits and optional group exclusions."
