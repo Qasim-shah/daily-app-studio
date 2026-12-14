@@ -1,5 +1,25 @@
 [
   {
+    "slug": "sprite-grid-index",
+    "title": "Sprite Grid Index",
+    "description": "Overlay frame boundaries on a sprite sheet and export a JSON texture atlas for a uniform grid."
+  },
+  {
+    "slug": "seat-row-plan",
+    "title": "Seat Row Plan",
+    "description": "Lay out numbered seats with aisles, numbering direction, and holds, then export a printable plan for event staff."
+  },
+  {
+    "slug": "case-layer",
+    "title": "Case Layer",
+    "description": "Plan one layer of identical cartons on a rectangular surface. Compare rows, columns, and mixed orientations."
+  },
+  {
+    "slug": "font-coverage",
+    "title": "Font Coverage",
+    "description": "Check whether your font maps the characters used in a draft translation, poster, or interface."
+  },
+  {
     "slug": "svg-sizing-desk",
     "title": "SVG Sizing Desk",
     "description": "Review declared SVG sizes, viewBox ratios, and scaling behavior before handing off a batch of assets."
