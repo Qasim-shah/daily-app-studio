@@ -1,5 +1,20 @@
 [
   {
+    "slug": "image-metadata-audit",
+    "title": "Image Metadata Audit",
+    "description": "Check chosen JPEGs for EXIF and a GPS directory before you share them. The files stay on this device."
+  },
+  {
+    "slug": "color-vision-preview",
+    "title": "Color Vision Preview",
+    "description": "Check how colors in an uploaded mockup differ when viewed through a color vision simulation."
+  },
+  {
+    "slug": "outline-map",
+    "title": "Outline Map",
+    "description": "Turn indented notes into a collapsible outline and share it as a standalone HTML file."
+  },
+  {
     "slug": "zip-directory",
     "title": "Archive Directory",
     "description": "Inspect the paths and sizes inside a ZIP archive and download a CSV inventory. The archive stays on this device."
