@@ -1,5 +1,25 @@
 [
   {
+    "slug": "opml-merge",
+    "title": "OPML Merge",
+    "description": "Combine RSS reader exports into a single OPML subscription list and review duplicate feeds."
+  },
+  {
+    "slug": "cut-list-edl",
+    "title": "Cut List EDL",
+    "description": "Turn source in and out points into a single-track CMX 3600 edit decision list with consecutive timeline positions."
+  },
+  {
+    "slug": "measurement-pair-check",
+    "title": "Measurement Pair Check",
+    "description": "Compare two measurements per sample and flag differences beyond the limit you set."
+  },
+  {
+    "slug": "loop-seam",
+    "title": "Loop Seam",
+    "description": "Blend the end of an audio selection back into the start, audition the loop, and export it as a WAV."
+  },
+  {
     "slug": "screenshot-pinboard",
     "title": "Screenshot Pinboard",
     "description": "Place numbered notes on a screenshot and export a single annotated image for a client or QA handoff."
