@@ -1,5 +1,20 @@
 [
   {
+    "slug": "zip-directory",
+    "title": "Archive Directory",
+    "description": "Inspect the paths and sizes inside a ZIP archive and download a CSV inventory. The archive stays on this device."
+  },
+  {
+    "slug": "chart-description",
+    "title": "Chart Description",
+    "description": "Compose a short text alternative and a detailed description for a line, bar, or scatter chart."
+  },
+  {
+    "slug": "series-time-check",
+    "title": "Series Time Check",
+    "description": "Check how a weekly meeting appears in a second time zone when local clocks change."
+  },
+  {
     "slug": "signature-block",
     "title": "Signature Block",
     "description": "Create a small HTML email signature from your name, role, and contact details."
