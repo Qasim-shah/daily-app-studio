@@ -1,5 +1,75 @@
 [
   {
+    "slug": "mip-budget",
+    "title": "Mip budget",
+    "description": "Calculate the exact uncompressed payload of every texture level, including long narrow tails."
+  },
+  {
+    "slug": "trimmed-pivots",
+    "title": "Trimmed pivots",
+    "description": "Keep the same contact point across cropped animation frames. Flag crops that lose it."
+  },
+  {
+    "slug": "render-restart",
+    "title": "Render restart",
+    "description": "Reconstruct a frame sequence from byte counts. Separate missing spans from empty placeholders before resuming."
+  },
+  {
+    "slug": "shutter-window",
+    "title": "Shutter window",
+    "description": "Convert a motion blur interval and its phase to new frame rates without changing the exposure time."
+  },
+  {
+    "slug": "upright-markers",
+    "title": "Upright markers",
+    "description": "Move retouch markers from stored pixel coordinates to an upright proof using any of the eight EXIF orientations."
+  },
+  {
+    "slug": "model-scale",
+    "title": "Model scale",
+    "description": "Compare approved dimensions with exported 3D bounds. Separate uniform unit drift from changes in proportions."
+  },
+  {
+    "slug": "purge-paths",
+    "title": "Purge paths",
+    "description": "Compare directional tool changes across print sequences and trace where each purge volume comes from."
+  },
+  {
+    "slug": "heading-mean",
+    "title": "Heading mean",
+    "description": "Combine compass readings across north and see when opposing directions cancel."
+  },
+  {
+    "slug": "pacific-bounds",
+    "title": "Pacific bounds",
+    "description": "Fit longitude samples into the shortest map window and split a date-line crossing into ordinary display ranges."
+  },
+  {
+    "slug": "tile-mirror",
+    "title": "Tile mirror",
+    "description": "Reconcile a north-origin XYZ request list with a south-origin TMS inventory across zoom levels."
+  },
+  {
+    "slug": "raster-snap",
+    "title": "Raster snap",
+    "description": "Expand a crop to cover whole grid cells and measure the extra cells caused by an offset origin."
+  },
+  {
+    "slug": "year-masks",
+    "title": "Year masks",
+    "description": "Search an archive without treating a masked decade or century as a single exact year."
+  },
+  {
+    "slug": "serial-gaps",
+    "title": "Serial gaps",
+    "description": "Find missing issues between received volumes even when issue numbers restart at one."
+  },
+  {
+    "slug": "affiliation-links",
+    "title": "Affiliation links",
+    "description": "Audit shared affiliation pointers before typesetting. Isolate ambiguous, missing, repeated and unused definitions."
+  },
+  {
     "slug": "pair-parcel",
     "title": "Pair Parcel",
     "description": "Split a text chat into byte-limited JSON files while keeping every question with its answer."
