@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'">
+<title>Pair Parcel · Chat export splitter</title>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<header><div class="wrap">
+<div class="logo"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><path d="M2 3h23v17H10l-8 6z" fill="#c6f2bd"/><path d="M12 13h22v21l-7-5H12z" fill="#f7ab79" stroke="#193b35" stroke-width="2"/><path d="M17 19h11m-11 5h7" stroke="#193b35" stroke-width="2"/></svg>Pair Parcel</div>
+<div class="local"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M7 9V6a3 3 0 016 0v3"/></svg>Runs on your device</div>
+</div></header>
+<main class="wrap">
+<section class="hero"><h1>Keep every reply<br>with its <em>question.</em></h1>
+<p>Split one chat into smaller JSON files. Set a byte limit and keep every exchange in its original order.</p></section>
+<div class="desk">
+<section class="sheet">
+<div class="head"><h2>Chat input</h2><button id="sample" class="text" type="button">Load example</button></div>
+<div class="controls"><button id="open" type="button"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 16V4h6l2 2h8v10zM2 9h16"/></svg>Open JSON</button>
+<input hidden type="file" accept=".json,application/json" id="file">
+<span id="origin">Example chat</span><button id="clear" class="text" type="button">Clear</button></div>
+<label for="source" class="sr">Chat JSON</label>
+<textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste an array of messages here, or drop a JSON file." aria-describedby="hint"></textarea>
+<details><summary id="hint">Which format can I use?</summary>
+<p>Use UTF-8 JSON up to 4 MB. Provide an array of up to 2,000 alternating user and assistant messages, or wrap it in a single <code>messages</code> field. Each message must have only <code>role</code> and <code>content</code>. No tools, attachments or conversation trees.</p>
+<pre>[
+  {"role":"user","content":"Which color?"},
+  {"role":"assistant","content":"Teal."}
+]</pre></details>
+<div class="actions"><label for="limit">Max bytes per file<input id="limit" type="number" min="2" max="1000000" value="380" step="1" inputmode="numeric" required></label>
+<button id="split" class="primary" type="button">Split chat <span aria-hidden="true">→</span></button></div>
+<div id="alert" role="alert" hidden></div></section>
+<section class="sheet output" aria-label="Export files">
+<div class="head"><h2>Ready to save</h2><span class="tag" id="count">0 files</span></div>
+<p id="feedback" role="status"></p>
+<div id="list"></div>
+<button id="all" type="button" disabled><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 2v11M5 8l5 5 5-5M3 13v4h14v-4"/></svg>Download ZIP</button>
+<p class="fine">The limit applies to each compact JSON file. The ZIP includes all the files and adds a small directory.</p>
+</section>
+</div>
+<footer><strong>Local by design</strong><span>No upload or saved history. Downloads contain the full text. Keep them private.</span></footer>
+<noscript>Enable JavaScript to split your chat locally.</noscript>
+</main>
+<script type="module" src="./start.mjs"></script>
+</body></html>

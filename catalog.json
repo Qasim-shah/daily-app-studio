@@ -1,5 +1,10 @@
 [
   {
+    "slug": "pair-parcel",
+    "title": "Pair Parcel",
+    "description": "Split a text chat into byte-limited JSON files while keeping every question with its answer."
+  },
+  {
     "slug": "campaign-labels",
     "title": "Campaign labels",
     "description": "Check campaign links against approved UTM labels without opening URLs or saving them in the report."
