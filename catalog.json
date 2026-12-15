@@ -1,5 +1,15 @@
 [
   {
+    "slug": "campaign-labels",
+    "title": "Campaign labels",
+    "description": "Check campaign links against approved UTM labels without opening URLs or saving them in the report."
+  },
+  {
+    "slug": "peak-demand",
+    "title": "Peak demand",
+    "description": "Compare fixed and rolling 15-minute peaks from a complete day of five-minute energy readings."
+  },
+  {
     "slug": "install-manifest-check",
     "title": "Install Manifest Check",
     "description": "Resolve a web app manifest’s launch path, navigation scope and icon declarations before deployment."
