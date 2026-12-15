@@ -1,5 +1,75 @@
 [
   {
+    "slug": "gain-window",
+    "title": "Gain window",
+    "description": "Find a constant gain that satisfies a loudness range and true peak limit, or show which mixes need another pass."
+  },
+  {
+    "slug": "logger-trace",
+    "title": "Logger trace",
+    "description": "Trace one event through parent loggers and identify output destinations that would receive it more than once."
+  },
+  {
+    "slug": "pooled-buckets",
+    "title": "Pooled buckets",
+    "description": "Recover percentile bounds from cumulative latency histograms across workers, including overflow."
+  },
+  {
+    "slug": "week-year",
+    "title": "Week year",
+    "description": "Combine dated units into ISO weeks without splitting a Monday-to-Sunday run at New Year."
+  },
+  {
+    "slug": "regression-bounds",
+    "title": "Regression bounds",
+    "description": "Narrow a first failure across skipped revisions and choose a useful midpoint to retest."
+  },
+  {
+    "slug": "fence-wrap",
+    "title": "Fence wrap",
+    "description": "Protect literal Markdown examples containing closing fences. Compare delimiter choices and download a wrapped snippet."
+  },
+  {
+    "slug": "factor-aliases",
+    "title": "Factor aliases",
+    "description": "Find two-level design columns that exactly match or invert another main effect or two-factor interaction."
+  },
+  {
+    "slug": "five-attempts",
+    "title": "Five attempts",
+    "description": "Audit a timed round of five attempts. See which results drop out and whether a valid trimmed average remains."
+  },
+  {
+    "slug": "relay-splits",
+    "title": "Relay splits",
+    "description": "Reconcile four cumulative checkpoints against reported leg times and catch errors that cancel at the finish."
+  },
+  {
+    "slug": "bowling-bonuses",
+    "title": "Bowling bonuses",
+    "description": "Score a ten-pin game in progress. Separate settled totals from frames still waiting for bonus rolls."
+  },
+  {
+    "slug": "board-matchpoints",
+    "title": "Board matchpoints",
+    "description": "Audit a single duplicate bridge board with tied scores. Track wins, shared credit and the board total."
+  },
+  {
+    "slug": "service-exceptions",
+    "title": "Service exceptions",
+    "description": "Apply single-day additions and cancellations to a base transit service roster before preparing a trip list."
+  },
+  {
+    "slug": "carton-scans",
+    "title": "Carton scans",
+    "description": "Translate case, pack and loose-unit scans into item quantities, then reconcile against expected units."
+  },
+  {
+    "slug": "preferment-water",
+    "title": "Preferment water",
+    "description": "Calculate how much water to add after counting the flour and water already in a starter or preferment."
+  },
+  {
     "slug": "mip-budget",
     "title": "Mip budget",
     "description": "Calculate the exact uncompressed payload of every texture level, including long narrow tails."
