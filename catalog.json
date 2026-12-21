@@ -1,5 +1,20 @@
 [
   {
+    "slug": "busy-calendar-export",
+    "title": "Busy Calendar Export",
+    "description": "Merge overlapping busy intervals and export a calendar file for sharing availability."
+  },
+  {
+    "slug": "pdf-page-map",
+    "title": "PDF Page Map",
+    "description": "Translate printed page labels into PDF viewer positions across covers, Roman-numeral front matter and numbered sections."
+  },
+  {
+    "slug": "reviewer-agreement",
+    "title": "Reviewer Agreement",
+    "description": "Measure agreement between two reviewers and create a worklist for disagreements and unfinished reviews."
+  },
+  {
     "slug": "locale-return-check",
     "title": "Locale Return Check",
     "description": "Audit reciprocal hreflang links and find missing or misdirected alternate declarations before a multilingual handoff."
