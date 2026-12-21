@@ -1,5 +1,20 @@
 [
   {
+    "slug": "plural-forms-check",
+    "title": "Plural Forms Check",
+    "description": "Find missing, repeated or unused plural categories in a translation handoff."
+  },
+  {
+    "slug": "stage-time-ledger",
+    "title": "Stage Time Ledger",
+    "description": "Turn a transition history into cumulative time spent in each stage, including return visits."
+  },
+  {
+    "slug": "fabric-repeat-layout",
+    "title": "Fabric Repeat Layout",
+    "description": "Plan a single run of fabric cuts so each piece starts at the intended point in a repeating print."
+  },
+  {
     "slug": "map-pin-clusters",
     "title": "Map Pin Clusters",
     "description": "Group nearby map pins by distance to identify candidate duplicates or areas for a shared visit."
