@@ -1,5 +1,25 @@
 [
   {
+    "slug": "map-pin-clusters",
+    "title": "Map Pin Clusters",
+    "description": "Group nearby map pins by distance to identify candidate duplicates or areas for a shared visit."
+  },
+  {
+    "slug": "udim-tile-map",
+    "title": "UDIM Tile Map",
+    "description": "Check UDIM texture filenames and find missing or duplicated material channels for each tile."
+  },
+  {
+    "slug": "retail-period-calendar",
+    "title": "Retail Period Calendar",
+    "description": "Build a 4-5-4, 4-4-5, or 5-4-4 planning calendar from a chosen start date and year length."
+  },
+  {
+    "slug": "overlay-contrast",
+    "title": "Overlay Contrast",
+    "description": "Check the contrast of text on a translucent layer over several candidate backdrop colors."
+  },
+  {
     "slug": "busy-calendar-export",
     "title": "Busy Calendar Export",
     "description": "Merge overlapping busy intervals and export a calendar file for sharing availability."
