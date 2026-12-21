@@ -1,5 +1,20 @@
 [
   {
+    "slug": "requirements-evidence",
+    "title": "Requirements Evidence",
+    "description": "Link release requirements to test results and find requirements with failing, incomplete or missing evidence."
+  },
+  {
+    "slug": "markdown-contents",
+    "title": "Markdown Contents",
+    "description": "Add a linked table of contents to Markdown and give repeated headings their own stable targets."
+  },
+  {
+    "slug": "iqr-review",
+    "title": "IQR Review",
+    "description": "Review values outside interquartile-range fences within each group of measurements."
+  },
+  {
     "slug": "plural-forms-check",
     "title": "Plural Forms Check",
     "description": "Find missing, repeated or unused plural categories in a translation handoff."
