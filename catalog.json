@@ -1,5 +1,20 @@
 [
   {
+    "slug": "locale-return-check",
+    "title": "Locale Return Check",
+    "description": "Audit reciprocal hreflang links and find missing or misdirected alternate declarations before a multilingual handoff."
+  },
+  {
+    "slug": "spaced-review-plan",
+    "title": "Spaced Review Plan",
+    "description": "Schedule repeated study sessions for several topics with a deadline, day-of-week rule, and daily time budget."
+  },
+  {
+    "slug": "dewey-shelf-check",
+    "title": "Dewey Shelf Check",
+    "description": "Review a shelf scan in Dewey Decimal order and find where a call number sorts before the item next to it."
+  },
+  {
     "slug": "gain-window",
     "title": "Gain window",
     "description": "Find a constant gain that satisfies a loudness range and true peak limit, or show which mixes need another pass."
