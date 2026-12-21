@@ -1,5 +1,25 @@
 [
   {
+    "slug": "gif-timing-check",
+    "title": "GIF Timing Check",
+    "description": "Read GIF frame delays and dimensions to check the timing recorded in an animation file."
+  },
+  {
+    "slug": "serial-date-bridge",
+    "title": "Serial Date Bridge",
+    "description": "Translate Excel serial dates between the 1900 and 1904 systems and review ambiguous conversion rows."
+  },
+  {
+    "slug": "gradient-stop-desk",
+    "title": "Gradient Stop Desk",
+    "description": "Build a CSS gradient from a list of stops, preview sharp transitions and export a reusable theme variable."
+  },
+  {
+    "slug": "tap-tempo-desk",
+    "title": "Tap Tempo Desk",
+    "description": "Tap a beat to estimate tempo, see timing variation and save the captured intervals."
+  },
+  {
     "slug": "requirements-evidence",
     "title": "Requirements Evidence",
     "description": "Link release requirements to test results and find requirements with failing, incomplete or missing evidence."
