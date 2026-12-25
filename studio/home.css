@@ -1,0 +1,62 @@
+.ds-home{color:var(--ds-ink);background:#f5f6f1;margin:0}
+.ds-home a{color:var(--ds-deep)}
+.ds-local{font-size:13px;color:var(--ds-muted);display:inline-flex;align-items:center;gap:8px}
+.ds-local:before{content:"";width:8px;height:8px;border-radius:50%;background:#359572}
+.ds-hero{display:flex;justify-content:space-between;align-items:center;margin:42px 0 26px;gap:22px}
+.ds-art{width:204px;flex:none}
+.ds-home h1{font:500 clamp(44px,5.8vw,76px)/1.07 Georgia,serif;letter-spacing:-.055em;margin:0}
+.ds-hero p{font-size:17px;color:var(--ds-muted);margin:10px 0 0}
+.ds-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,25%) minmax(140px,16%);gap:12px;padding:10px 0 16px;background:#f5f6f1;position:sticky;top:0;z-index:3}
+.ds-search,.ds-tools select{background:white;min-width:0;border-radius:11px;border:1px solid #b4c4bb;padding-inline:14px;height:52px;color:var(--ds-ink);font-size:15px}
+.ds-tools select{cursor:pointer;text-overflow:ellipsis}
+.ds-search{display:flex;align-items:center;gap:13px}
+.ds-search:focus-within{outline:3px solid #286852;outline-offset:1px}
+.ds-search input{width:100%;height:92%;border:none;background:none;color:inherit;outline:none!important;font-size:16px;padding:0}
+.ds-search kbd{font-size:14px;border-radius:5px;color:var(--ds-muted);border:1px solid var(--ds-rule);padding:1px 6px}
+.ds-library-head,.ds-tabs,.ds-card-head,.ds-card-link h2,.ds-home footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ds-library-head{margin:6px 0 20px}
+.ds-tabs{border-radius:10px;background:#e6ebe5;padding:4px;gap:2px}
+.ds-tabs button{border:0;min-height:37px;cursor:pointer;padding:6px 17px;background:none;font-size:14px;font-weight:620;color:var(--ds-muted);border-radius:7px}
+.ds-tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0e321614;color:var(--ds-ink)}
+#status{font:500 14px/1.3 var(--ds-type);color:var(--ds-muted);margin:0}
+#apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.ds-card{--ds-tag:#1c6246;--ds-light:#d9f0df;position:relative;border:1px solid var(--ds-rule);border-radius:16px;background:white;min-width:0;padding:15px 20px 22px;display:flex;flex-direction:column;box-shadow:0 2px 5px #18332303;scroll-margin-top:96px}
+.ds-card[data-theme="1"]{--ds-tag:#64416c;--ds-light:#f2e6f5}
+.ds-card[data-theme="2"]{--ds-tag:#775421;--ds-light:#f9edcd}
+.ds-card[data-theme="3"]{--ds-tag:#2a557d;--ds-light:#e2edf9}
+.ds-card[data-theme="4"]{--ds-tag:#914826;--ds-light:#fbe8de}
+.ds-card:focus-within,.ds-card:hover{border-color:var(--ds-tag);box-shadow:0 5px 16px #14352b0a}
+.ds-card-head{min-height:40px}
+.ds-card-head .ds-pin{position:relative;z-index:1;background:transparent;border-color:transparent;margin-right:-8px;padding:9px;color:#5d706a}
+.ds-card-head .ds-pin:hover{background:var(--ds-light);border-color:transparent}
+.ds-topic{background:var(--ds-light);color:var(--ds-tag);padding:4px 9px;border-radius:6px;font:590 12px/1.3 var(--ds-face)}
+.ds-card-link{text-decoration:none;display:block;overflow-wrap:anywhere}
+.ds-card-link:after{content:"";position:absolute;inset:0}
+.ds-card-link h2{margin:10px 0 8px;font-size:21px;line-height:1.22;font-weight:650;letter-spacing:-.035em;color:var(--ds-ink)}
+.ds-card-link h2 .ds-icon{color:var(--ds-muted)}
+.ds-card-link p{font-size:14px;line-height:1.55;color:var(--ds-muted);margin:0}
+#ds-empty{padding:60px 0}
+.ds-home footer{font-size:14px;color:var(--ds-muted);border-top:1px solid var(--ds-rule);padding:16px 0 36px;margin-top:34px}
+.ds-home footer a{flex:none}
+@media(max-width:920px){#apps{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-art{width:155px}}
+@media(max-width:720px){
+ .ds-tools{grid-template-columns:55fr 45fr;gap:9px;padding-bottom:11px}
+ .ds-search{grid-column:1/-1}
+ .ds-tools select{font-size:14px;height:44px;padding-inline:8px}
+ .ds-art,.ds-search kbd{display:none}
+ .ds-hero{margin:27px 0 14px}
+ .ds-hero p{font-size:15px}
+ .ds-card{scroll-margin-top:133px}
+ .ds-library-head{margin-bottom:15px}
+ .ds-home footer{display:block}
+}
+@media(max-width:570px){
+ #apps{grid-template-columns:1fr;gap:12px}
+ .ds-card{padding:12px 17px 19px}
+ .ds-card-link h2{font-size:20px;margin-top:6px}
+ .ds-local{font-size:12px}
+ .ds-tabs button{padding-inline:13px;min-height:40px}
+ .ds-search{height:48px;gap:8px;padding-inline:11px}
+ .ds-search input::placeholder{font-size:14px}
+}
+@media(max-width:365px){.ds-local{display:none}.ds-tabs button{padding-inline:10px}#status{font-size:12px}}

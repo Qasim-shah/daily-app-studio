@@ -1,57 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Daily App Studio</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f4f4ec; color: #1c2925; font: 1.05rem/1.6 system-ui, sans-serif; }
-    main { width: min(100% - 2.5rem, 57rem); margin: 4rem auto; }
-    h1 { margin: 0 0 1.5rem; font: 500 clamp(3rem, 9vw, 6.5rem)/1 Georgia, serif; letter-spacing: -0.05em; }
-    #status { margin: 0; }
-    ul { list-style: none; padding: 0; margin: 2rem 0; }
-    li { padding: 1rem 0; border-top: 1px solid #a4b5a9; }
-    a { color: #144a37; font-weight: 650; text-underline-offset: 0.2em; }
-    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-    li p { margin: 0.2rem 0 0; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Search independent browser tools for data, design, writing, study and everyday tasks. Pin your favorites on this device.">
+<title>Daily App Studio</title>
+<link rel="stylesheet" href="./studio/system.css">
+<link rel="stylesheet" href="./studio/home.css">
 </head>
-<body>
-  <main>
-    <h1>Daily App Studio</h1>
-    <p id="status" role="status">Loading app catalog…</p>
-    <noscript>Enable JavaScript to view the app catalog.</noscript>
-    <ul id="apps" aria-label="Published apps"></ul>
-  </main>
-  <script type="module">
-    const status = document.querySelector('#status');
-    const list = document.querySelector('#apps');
-
-    try {
-      const response = await fetch('./catalog.json');
-      if (!response.ok) throw new Error('Catalog unavailable');
-      const apps = await response.json();
-      const fragment = document.createDocumentFragment();
-
-      for (const { slug, title, description } of apps) {
-        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Invalid app slug');
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = `./apps/${slug}/`;
-        link.textContent = title;
-        const summary = document.createElement('p');
-        summary.textContent = description;
-        item.append(link, summary);
-        fragment.append(item);
-      }
-
-      list.append(fragment);
-      status.textContent = apps.length ? `${apps.length} published ${apps.length === 1 ? 'app' : 'apps'}` : 'No apps have been published yet.';
-    } catch {
-      status.textContent = 'The app catalog is temporarily unavailable.';
-    }
-  </script>
-</body>
-</html>
+<body class="ds-home">
+<a href="#ds-query" class="ds-skip">Skip to search</a>
+<header class="ds-mast"><div class="ds-shell"><a class="ds-brand" href="./"><span class="ds-logo"><svg viewBox="0 0 24 24" class="ds-icon" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h13"/></svg></span>Daily App Studio</a><span class="ds-local">Runs in your browser</span></div></header>
+<main class="ds-shell">
+ <header class="ds-hero"><div><h1>Tool library</h1><p id="ds-caption">Find a tool, try its example or work with your own files.</p></div>
+ <svg aria-hidden="true" viewBox="0 0 228 88" class="ds-art">
+ <path fill="#f3c261" d="M2 77 45 4l43 73Z"/><circle cx="80" cy="49" r="34" fill="#61bc95"/><path d="M80 15a34 34 0 0 0 0 68Z" fill="#205743"/>
+ <path fill="#f6a48a" d="M131 12h67v67h-67z"/><path fill="#254046" d="M131 12h67l-67 67Z"/>
+ <path fill="none" stroke="#32574f" stroke-width="2" d="M102 79 143 8m-32 71 41-71m-33 71 41-71M5 79h215"/>
+ </svg></header>
+ <div class="ds-tools">
+  <div class="ds-search"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>
+   <input id="ds-query" type="search" aria-label="Search tools" placeholder="Search tools, tasks or file types" autocomplete="off">
+   <kbd>/</kbd>
+  </div>
+  <select id="ds-topic" aria-label="Choose category"><option value="">All categories</option></select>
+  <select id="ds-sort" aria-label="Sort tools"><option value="catalog">Newest first</option><option value="abc">Name, A–Z</option><option value="cba">Name, Z–A</option></select>
+ </div>
+ <div class="ds-library-head">
+  <div class="ds-tabs" role="group" aria-label="Tool collection"><button type="button" id="ds-all" aria-pressed="true">All tools</button><button type="button" id="ds-pins" aria-pressed="false">Pinned</button></div>
+  <p role="status" id="status">Loading tools…</p>
+ </div>
+ <noscript>Enable JavaScript to open the tool library.</noscript>
+ <ul id="apps" aria-label="Published apps"></ul>
+ <div id="ds-empty" hidden><p></p><button type="button" id="ds-clear" class="ds-button">Show all tools</button></div>
+ <footer><p>Pins are saved in this browser. Tool inputs stay on your device.</p><a href="#ds-query">Back to search ↑</a></footer>
+</main>
+<script type="module" src="./studio/home.mjs"></script>
+</body></html>
