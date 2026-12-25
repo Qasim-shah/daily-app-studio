@@ -1,3 +1,4 @@
+import {journal} from './journal.mjs';
 import {library} from './library.mjs';
 import {action,announce,copyButton,dialog,icon,node,pinButton,pinned,search} from './shared.mjs';
 const $=(s,el=document)=>el.querySelector(s);
@@ -194,6 +195,28 @@ function enhance(){
  });
  document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!e.isComposing&&!e.target.closest('.key-capture,dialog')){e.preventDefault();showFinder()}
+ });
+
+ // Snapshot by explicit request only. Keep the notebook outside the form and
+ // result renderer so rebuilding either does not change saved observations.
+ const manual=new Set(['loop-seam','tempo-map-export','stereo-path-check','music-map','audio-cut','stereo-balance-audit','gain-window','chord-sheet-transpose','meter-click','fret-map']);
+ journal({
+  anchor:result,position:'after',css:new URL('./journal.css',import.meta.url).href,
+  hint:'Compare inputs, summaries and the first 30 rows of a result. For complete outputs, use the tool’s download.',
+  fields:()=>fields.filter(f=>f.type!=='file'||f.classList.contains('batch-picker')||!f.closest('.file-label')),
+  enabled:()=>!run.disabled,rerun:manual.has(slug)?null:run,
+  read:()=>{
+    if(stale)return [['Status','Inputs changed since the last run. Results omitted.']];
+    const rows=[['Summary',summary()]];
+    const preview=$('pre.preview',result);
+    if(preview)rows.push(['Preview',preview.textContent]);
+    const table=$('table[aria-label="Results"]',result);
+    if(table)for(const [index,row]of Array.from(table.rows).slice(0,31).entries()){
+     rows.push([row.closest('thead')?'Columns':'Row '+index,Array.from(row.cells,c=>c.innerText).join(' · ')]);
+    }
+    if(pair)rows.push(['Files',document.querySelectorAll('#list meter').length]);
+    return rows;
+  }
  });
  if(!regular)refresh();
 }
