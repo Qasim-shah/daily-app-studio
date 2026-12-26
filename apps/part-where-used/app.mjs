@@ -1,6 +1,6 @@
 import { table, columnIndex } from './common.mjs';
 
-export function solve({ bills, target }) {
+export function solve({ bills, target, batch = '' }) {
   target = target.trim();
   if (!target) throw new Error('Enter the part or assembly to look up.');
   const data = table(bills, 'The bill of materials');
@@ -49,7 +49,25 @@ export function solve({ bills, target }) {
   results.delete(target);
   const rows = [...results].sort(([a, left], [b, right]) => left.nearest - right.nearest || a.localeCompare(b))
     .map(([assembly, result]) => [assembly, result.nearest, String(result.direct), String(result.total)]);
+  if (batch && !/^[1-9]\d{0,5}$/.test(batch)) throw new Error('Enter 1 to 999,999 finished units or leave the quantity blank.');
+  const finished = rows.filter(([name]) => !parents.has(name));
+  const plan = {
+    facts:[['Direct users',rows.filter(r=>r[2]!=='0').length],['Affected',rows.length],['Top-level products',finished.length]],
+    advice:!rows.length ? 'This item has no parent assembly.' : 'Top-level products have no parent in this file. Counting only these avoids double-counting subassemblies.'
+  };
+  if (batch) {
+    const planned = finished.map(([name,,direct,total])=>[
+      name,batch,total,String((BigInt(total)-BigInt(direct))*BigInt(batch)),String(BigInt(total)*BigInt(batch))
+    ]);
+    const required = planned.reduce((sum,r)=>sum+BigInt(r[4]),0n);
+    return {
+      plan,summary:String(required)+' units of '+target+' required',
+      note:'Assumes '+batch+' units of each affected top-level product. Totals include direct and nested use.',
+      columns:['Product','Batch','Per unit','Nested demand','Total demand'],rows:planned
+    };
+  }
   return {
+    plan,
     summary: target + ' is used by ' + rows.length + (rows.length === 1 ? ' assembly' : ' assemblies'),
     note: 'Totals show units of the requested part per one finished assembly. Duplicate component lines contribute their quantities separately.',
     columns: ['Assembly', 'Nearest level', 'Direct units', 'Total units per assembly'],
@@ -63,7 +81,8 @@ export const app = {
   fields: [
     { id: 'target', label: 'Part identifier', help: 'Use the exact name from the component list.' },
     { id: 'bills', label: 'Bill of materials CSV', kind: 'area', file: '.csv', rows: 7,
-      help: 'Include Assembly, Component, and Quantity columns. Use one row per assembly–component line.' }
+      help: 'Include Assembly, Component, and Quantity columns. Use one row per assembly–component line.' },
+    {id:'batch',label:'Units per top-level product',kind:'number',help:'Optional. Enter a build quantity to calculate total part demand.'}
   ],
   sample: { target: 'Bearing', bills: 'Assembly,Component,Quantity\nWheel,Bearing,2\nCart,Wheel,4\nCart,Bearing,1\nKit,Cart,3' },
   solve

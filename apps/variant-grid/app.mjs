@@ -1,5 +1,5 @@
 import {csvRows} from './common.mjs';
-export function solve({input,skip,prefix}) {
+export function solve({input,skip,prefix,view}) {
   if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(prefix)) throw new Error('Use a SKU prefix beginning with a letter and containing up to 32 letters, digits, underscores or hyphens.');
   const names=new Set(['SKU']);
   let count=1;
@@ -19,8 +19,26 @@ export function solve({input,skip,prefix}) {
   }
   let choices=[[]];
   for (const values of axes) choices=choices.flatMap(row=>values.map(value=>[...row,value]));
-  const rows=choices.filter(row=>!excluded.has(JSON.stringify(row))).map((row,index)=>[prefix+'-'+String(index+1).padStart(3,'0'),...row]);
-  return {summary:rows.length+' variant rows · '+excluded.size+' excluded',
+  const rows = [];
+  const stable = view === 'detail';
+  choices.forEach((row,index)=>{
+    if (excluded.has(JSON.stringify(row))) return;
+    const serial = (stable ? index : rows.length) + 1;
+    rows.push([prefix+'-'+String(serial).padStart(3,'0'),...row]);
+  });
+  const plan = {
+    facts:[['Possible',count],['Included',rows.length],['Reserved',stable ? excluded.size : 0]],
+    gauge:['Included combinations',rows.length,count],
+    advice:!rows.length ? 'All combinations are excluded. Remove a skipped row to include it.' : stable ?
+      'Skipped numbers stay reserved. Keep the axes, values and their order unchanged when editing exclusions.' :
+      'Sequential numbers close gaps. Choose reserved numbering to keep later SKUs unchanged when skipping a combination.'
+  };
+  if (stable) return {
+    plan,summary:rows.length+' variants with reserved numbering',
+    note:'Numbers come from the full grid before exclusions. Confirm draft codes before using them in a catalog.',
+    columns:[...names],rows
+  };
+  return {plan,summary:rows.length+' variant rows · '+excluded.size+' excluded',
     note:'Draft SKUs follow the order of the generated rows.',columns:[...names],rows};
 }
 
@@ -49,7 +67,8 @@ export const app = { ...{
       "id": "prefix",
       "label": "SKU prefix",
       "initial": "ITEM"
-    }
+    },
+    {id:'view',label:'SKU numbering',initial:'all',options:[['all','Sequential'],['detail','Reserve skipped numbers']]}
   ],
   "sample": {
     "input": "Color,Navy|Cream\nSize,S|M",

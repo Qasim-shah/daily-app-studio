@@ -26,7 +26,7 @@ function label(s) {
 }
 
 function result(summary,note,columns,rows,extra={}) { return {summary,note,columns,rows,...extra}; }
-function solve({codes,scans,expected}) {
+export function solve({codes,scans,expected,view}) {
   const table=new Map(),items=new Map();
   for(const line of lines(codes)){
     const [code,id,n]=fields(line,3);requireThat(!table.has(label(code)),'Repeated packaging code.');
@@ -36,14 +36,32 @@ function solve({codes,scans,expected}) {
     const [id,n]=fields(line,2);requireThat(!items.has(label(id)),'Repeated expected SKU.');
     items.set(id,{expected:whole(n),units:0,hits:0});
   }
-  for(const code of lines(scans,10000)){
+  const history = new Map();
+  for(const [index,code] of lines(scans,10000).entries()){
     requireThat(table.has(code),'Unknown code '+label(code)+'. Complete the key before reconciling.');
     const [id,n]=table.get(code),stock=items.get(id);
     requireThat(stock,'Confirm the expected quantity for '+id+'.');
     stock.units+=n;stock.hits++;
+    if (!history.has(id)) history.set(id,[]);
+    history.get(id).push([index+1,code,n,stock.units]);
   }
   const rows=[...items].map(([id,t])=>[id,t.hits,t.units,t.expected,t.units-t.expected,t.units===t.expected?'Matches':t.units>t.expected?'Over':'Short']);
-  return result(rows.filter(r=>r[4]!==0).length+' of '+rows.length+' SKUs differ.','Delta is scanned units minus expected pieces. Check packaging factors and accidental repeat scans before adjusting inventory. No stock records are changed.',['SKU','Scans','Pieces','Expected','Delta','Review'],rows);
+  const exceptions = rows.filter(row=>row[4]!==0);
+  const plan = {
+    facts:[['Matched',rows.length-exceptions.length],['Short',rows.filter(r=>r[4]<0).length],['Over',rows.filter(r=>r[4]>0).length]],
+    advice:exceptions.length ? 'Trace the scan numbers for ' + exceptions[0][0] + ' before recounting. Repeated codes may be intentional.' : 'All counts match. No recounts suggested.'
+  };
+  if (view === 'detail') {
+    const trace = [];
+    for (const [id,,,expected,delta] of exceptions) {
+      for (const [line,code,units,running] of history.get(id) ?? [['','No scans',0,0]]) {
+        trace.push([id,line,code,units,running,expected,delta]);
+      }
+    }
+    return {plan,summary:exceptions.length+' SKUs to recount',note:'Grouped by SKU. Scan numbers refer to your original stream. Final delta includes all scans.',
+      columns:['SKU','Scan number','Code','Added','Running pieces','Expected','Final delta'],rows:trace};
+  }
+  return result(rows.filter(r=>r[4]!==0).length+' of '+rows.length+' SKUs differ.','Delta is scanned units minus expected pieces. Check packaging factors and accidental repeat scans before adjusting inventory. No stock records are changed.',['SKU','Scans','Pieces','Expected','Delta','Review'],rows,{plan});
 }
 
 export const app = {
@@ -76,7 +94,8 @@ export const app = {
       "kind": "area",
       "rows": 4,
       "file": ".txt"
-    }
+    },
+    {id:'view',label:'Reconciliation',initial:'all',options:[['all','All SKUs'],['detail','Trace discrepancies']]}
   ],
   "sample": {
     "codes": "00123 Pen 12\n00124 Pen 1\n00412 Pad 6",

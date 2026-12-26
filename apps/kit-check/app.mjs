@@ -12,7 +12,7 @@ function quantities(input,minimum) {
   }
   return totals;
 }
-export function solve({kits,components,stock}) {
+export function solve({kits,components,stock,view}) {
   const choices=quantities(kits,1),inventory=quantities(stock,0);
   const requirements=new Map(),defined=new Set();
   for (const [raw,partText,units,...extra] of csvRows(components)) {
@@ -30,7 +30,21 @@ export function solve({kits,components,stock}) {
     return [part,needed,available,deficit,deficit?'Short '+deficit:'In stock'];
   });
   const short=rows.filter(row=>row[3]>0n).length;
-  return {summary:choices.size+' planned kits · '+short+(short===1?' part short':' parts short'),
+  const missing = rows.filter(row=>row[3]>0n).sort((a,b)=>a[3]===b[3]?a[0].localeCompare(b[0]):a[3]>b[3]?-1:1);
+  const complete = rows.reduce((n,[,needed,available])=>{
+    const runs = available / needed;
+    return n === null || runs < n ? runs : n;
+  },null);
+  const plan = {
+    facts:[['Part types',rows.length],['Short',short],['Full batches',String(complete)]],
+    advice:short ? 'Largest shortage by unit count is ' + missing[0][0] + '. Check shared parts before ordering.' : 'Stock covers the requested mix. One batch includes every requested kit quantity.'
+  };
+  if (view === 'detail') return {
+    plan,summary:short ? 'Replenishment list for one planned batch' : 'No replenishment needed.',
+    note:'Quantity to add covers the combined shortage across all kits. No order is placed.',
+    columns:['Part','Quantity to add','On hand','Combined need'],rows:missing.map(([part,need,onHand,add])=>[part,String(add),String(onHand),String(need)])
+  };
+  return {plan,summary:choices.size+' planned kits · '+short+(short===1?' part short':' parts short'),
     note:'Part names match exactly. Parts absent from the stock list have an available count of zero.',
     columns:['Part','Required','Available','Shortfall','Result'],rows};
 }
@@ -62,7 +76,8 @@ export const app = { ...{
       "kind": "area",
       "file": ".csv,.txt",
       "help": "One part and current quantity per line."
-    }
+    },
+    {id:'view',label:'Parts report',initial:'all',options:[['all','All requirements'],['detail','Replenishment list']]}
   ],
   "sample": {
     "kits": "Starter,3\nWorkshop,2",
