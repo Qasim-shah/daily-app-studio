@@ -14,7 +14,7 @@ export async function solve({input}) {
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(records.map(item=>item.slice(0,2)))));
   const key='app-studio.review-desk.'+Array.from(new Uint8Array(hash),part=>part.toString(16).padStart(2,'0')).join('');
   return {summary:records.length+' items ready for review',
-    note:'Open the same list again to resume decisions saved in this browser.',review:{records,key,imported:decision!==-1}};
+    note:'Filter decisions or reopen a reviewed item. A Decision column takes priority over saved choices.',review:{records,key,imported:decision!==-1}};
 }
 
 export const app = { ...{

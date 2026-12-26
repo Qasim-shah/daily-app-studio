@@ -12,7 +12,7 @@ export async function solve({input}) {
   });
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(records)));
   const key='app-studio.stock-counter.'+Array.from(new Uint8Array(hash),part=>part.toString(16).padStart(2,'0')).join('');
-  return {summary:records.length+' items ready to count',note:'Open the same inventory again to resume counts saved in this browser.',
+  return {summary:records.length+' items ready to count',note:'Filter to discrepancies or uncounted items. Reopen the same inventory to resume saved counts.',
     inventory:{records,key}};
 }
 

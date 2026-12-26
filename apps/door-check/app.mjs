@@ -11,7 +11,7 @@ export async function solve({input,event}) {
   });
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([event.trim(),records])));
   const key='app-studio.door-check.'+Array.from(new Uint8Array(hash),part=>part.toString(16).padStart(2,'0')).join('');
-  return {summary:records.length+' attendees on the roster',note:'Reopen the same named event and roster to resume check-ins saved in this browser.',
+  return {summary:records.length+' attendees on the roster',note:'Search by ID or name and filter by arrival. Reopen the same event and roster to resume.',
     checkGrid:{records,days:['Arrived'],key,label:'Attendance',progressMode:'attendance'}};
 }
 

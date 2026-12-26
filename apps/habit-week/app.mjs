@@ -15,7 +15,7 @@ export async function solve({week,habits}) {
   const days=labels.map((label,i)=>label+' '+new Date(stamp+i*day).toISOString().slice(5,10).replace('-','/'));
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([week,records])));
   const key='app-studio.habit-week.'+Array.from(new Uint8Array(hash),part=>part.toString(16).padStart(2,'0')).join('');
-  return {summary:records.length+' habits · week of '+week,note:'Reopen the same week and habit list to resume in this browser.',
+  return {summary:records.length+' habits · week of '+week,note:'Use the same Monday and list to resume. Filter by goal progress or export the visible habits.',
     checkGrid:{records,days,key,label:'Weekly habits',progressMode:'habit'}};
 }
 

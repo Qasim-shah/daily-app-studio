@@ -2,7 +2,7 @@ import {csv,csvRows} from './common.mjs';
 export function solve({input}) {
   const cards=csvRows(input);
   if (cards.length>150||cards.some(card=>card.length!==2||card.some(text=>!text.trim()))) throw new Error('Use 1 to 150 cards, each with a prompt and an answer.');
-  return {summary:cards.length+' cards ready',note:'Practice is held in this session. Download the deck to save a copy.',
+  return {summary:cards.length+' cards ready',note:'Practice stays in this session. Retry missed cards after the round or download them as a separate deck.',
     practice:cards,artifact:{extension:'csv',body:csv(cards),type:'text/csv;charset=utf-8'}};
 }
 
