@@ -20,6 +20,7 @@ export function solve({ input,cps,characters }) {
   const blocks=input.trim().replace(/\r\n?/g,'\n').split(/\n[ \t]*\n+/);
   if (blocks.length>5000) throw new Error('Use up to 5,000 cues.');
   const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+  const review=[];
   let flagged=0;
   const rows=blocks.map((block,index)=>{
     const [id,range,...lines]=block.split('\n');
@@ -27,21 +28,33 @@ export function solve({ input,cps,characters }) {
     if (!match || !/^\d+$/.test(id.trim()) || !lines.length) throw new Error('Check SRT block '+(index+1)+'.');
     const duration=(milliseconds(match.slice(5))-milliseconds(match.slice(1,5)))/1000;
     if (duration<=0) throw new Error('Use a positive time range on cue '+id+'.');
-    const counts=lines.map(line=>[...graphemes.segment(visible(line))].length);
+    const plain=lines.map(visible);
+    const counts=plain.map(line=>{
+      let total=0;
+      for(const segment of graphemes.segment(line)) total++;
+      return total;
+    });
     const count=counts.reduce((sum,item)=>sum+item,0);
-    const longest=Math.max(...counts);
+    const longest=counts.reduce((a,b)=>Math.max(a,b),0);
     const speed=count/duration;
     const notes=[];
     if (speed>rateLimit) notes.push('Reading rate');
     if (longest>lineLimit) notes.push('Line length');
     if (notes.length) flagged++;
     const extra=Math.max(0,count-Math.floor(rateLimit*duration+1e-8));
-    return [id.trim(),duration.toFixed(3),count,speed.toFixed(2),longest,extra,notes.join(' and ')||'Within limits'];
+    const need=Math.max(0,Math.ceil((count/rateLimit-duration)*1000-1e-7))/1000;
+    const advice=[];
+    if (need) advice.push('Add '+need.toFixed(3)+' s at this pace or cut '+extra+' characters.');
+    if (longest>lineLimit) advice.push('Rewrap the longest line by '+(longest-lineLimit)+' characters.');
+    review.push({block:index,title:'Cue '+id.trim()+' · '+range.trim().split(' ')[0],text:plain.join('\n'),
+      detail:speed.toFixed(2)+' characters/s · '+duration.toFixed(3)+' s',warning:advice.join(' ')});
+    return [id.trim(),duration.toFixed(3),count,speed.toFixed(2),longest,extra,notes.join(' and ')||'Within limits',need.toFixed(3)];
   });
   return {
+    review,
     summary:blocks.length+(blocks.length===1?' cue · ':' cues · ')+flagged+' to edit',
     note:'Counts use visible graphemes, including spaces within lines. “Characters over rate” estimates how much to shorten at the current duration.',
-    columns:['Cue','Seconds','Visible characters','Characters per second','Longest line','Characters over rate','Finding'],rows
+    columns:['Cue','Seconds','Visible characters','Characters per second','Longest line','Characters over rate','Finding','Extra seconds needed'],rows
   };
 }
 export const app={

@@ -30,7 +30,7 @@ function clock(value) {
   return minutes + ':' + (Number(seconds) < 10 ? '0' : '') + seconds;
 }
 
-export function solve({ title, runtime, source }) {
+export function solve({ title, runtime, source, format = 'json' }) {
   const data = table(source,'The chapter CSV');
   const timeColumn = columnIndex(data.columns,'Start');
   const titleColumn = columnIndex(data.columns,'Title');
@@ -61,12 +61,14 @@ export function solve({ title, runtime, source }) {
   ]);
   const json = { version:'1.2.0', ...(title.trim() ? { title:title.trim() } : {}), chapters };
   return {
+    review:rows.map(([time,text,length,url,img],i)=>({title:'Chapter '+(i+1)+' · '+time,text,detail:length+' long'+(url?' · link':'')+(img?' · artwork':''),warning:i===0&&chapters[0].startTime?'Starts after zero':''})),
     summary: chapters.length + (chapters.length === 1 ? ' chapter · ' : ' chapters · ') + clock(total) + ' episode',
-    note: chapters[0].startTime ? 'The first chapter begins after the start of the episode.' :
+    note: format==='txt'?'The text list contains start times and titles. Choose JSON to keep links and artwork.':chapters[0].startTime ? 'The first chapter begins after the start of the episode.' :
       'Starts and lengths are shown as minutes and seconds. The JSON uses seconds and follows Podcasting 2.0.',
     columns: ['Start','Chapter','Length','Chapter link','Artwork URL'],
     rows,
-    artifact: { extension:'json', body:JSON.stringify(json,null,2) + '\n', type:'application/json+chapters' }
+    artifact: format==='txt' ? {extension:'txt',type:'text/plain;charset=utf-8',
+      body:rows.map(([start,label])=>start+' '+label.replace(/\s+/g,' ')).join('\n')+'\n'} : { extension:'json', body:JSON.stringify(json,null,2) + '\n', type:'application/json+chapters' }
   };
 }
 
@@ -77,9 +79,10 @@ export const app = {
     {id:'title',label:'Episode title (optional)'},
     {id:'runtime',label:'Episode runtime',help:'Enter seconds or a timestamp such as 38:45.'},
     {id:'source',label:'Chapter list CSV',kind:'area',rows:7,file:'.csv',
-      help:'Use Start and Title columns. Add optional Link and Image columns for chapter URLs.'}
+      help:'Use Start and Title columns. Add optional Link and Image columns for chapter URLs.'},
+    {id:'format',label:'Chapter download',initial:'json',options:[['json','Podcast JSON'],['txt','Timestamped text list']]}
   ],
-  sample:{title:'Workshop interview',runtime:'28:45',
+  sample:{format:'json',title:'Workshop interview',runtime:'28:45',
     source:'Start,Title,Link,Image\n0:00,Welcome,,\n3:15.5,Working with clients,https://example.com/resources,\n17:40,Listener questions,,'},
   solve
 };
