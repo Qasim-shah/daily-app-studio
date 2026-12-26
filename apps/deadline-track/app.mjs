@@ -7,7 +7,7 @@ function parse(text) {
   return date;
 }
 
-export function solve({ tasks, deadline, holidays }) {
+export function solve({ tasks, deadline, holidays, view }) {
   const end = parse(deadline);
   const closed = new Set(holidays.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).map(parse));
   const workday = stamp => ![0, 6].includes(new Date(stamp).getUTCDay()) && !closed.has(stamp);
@@ -47,7 +47,37 @@ export function solve({ tasks, deadline, holidays }) {
   }
   for (const item of map.values()) assign(item);
   const sorted = [...map.values()].sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
+  const origin = sorted[0].start;
+  if (origin < Date.parse('0001-01-01T00:00:00Z')) throw new Error('The plan starts before year 1. Choose a later deadline.');
+  const calendar = [];
+  const offsets = new Map();
+  for (let t = origin; t <= latest; t += day) {
+    if (workday(t)) {
+      offsets.set(t, calendar.length);
+      calendar.push(t);
+    }
+  }
+  // Latest start order is topological because task durations are positive.
+  const floats = sorted.map(task => {
+    task.early = Math.max(0, ...task.needs.map(id => {
+      const parent = map.get(id);
+      return parent.early + parent.count;
+    }));
+    const slack = offsets.get(task.start) - task.early;
+    return [task.id, iso(calendar[task.early]), iso(task.start), slack, slack ? 'Flexible' : 'Critical'];
+  });
+  const tight = floats.filter(row => row[3] === 0);
+  const plan = {
+    facts: [['Start by', iso(origin)], ['Workdays', calendar.length], ['Critical tasks', tight.length]],
+    advice: 'Protect ' + tight[0][0] + ' first. Critical tasks have no spare workdays. Slack on dependent tasks can overlap.'
+  };
+  if (view === 'float') return {
+    plan, summary: tight.length + ' of ' + sorted.length + ' tasks have zero slack.',
+    note: 'Earliest dates assume the project begins on ' + iso(origin) + ' and independent work can run in parallel.',
+    columns: ['Task', 'Earliest start', 'Latest start', 'Slack (workdays)', 'Timing'], rows: floats
+  };
   return {
+    plan,
     summary: sorted.length + ' tasks scheduled backward from ' + iso(latest) + '.',
     note: 'Dates use Monday through Friday and your exclusions. Independent work can run in parallel.',
     columns: ['Task', 'Latest start', 'Latest finish', 'Workdays', 'Prerequisites'],
@@ -60,7 +90,8 @@ export const app = {
   fields: [
     { id: 'tasks', label: 'Tasks', kind: 'area', help: 'One task name, workdays, and optional prerequisites per line. Separate prerequisites with |.' },
     { id: 'deadline', label: 'Delivery deadline', kind: 'date' },
-    { id: 'holidays', label: 'Excluded dates', help: 'Optional. Separate YYYY-MM-DD dates with commas.' }
+    { id: 'holidays', label: 'Excluded dates', help: 'Optional. Separate YYYY-MM-DD dates with commas.' },
+    { id: 'view', label: 'Schedule view', initial: 'schedule', options: [['schedule','Latest dates'], ['float','Critical tasks and slack']] }
   ],
   sample: { tasks: 'Design,2\nBuild,3,Design\nQA,2,Build', deadline: '2026-12-11', holidays: '2026-12-09' },
   solve

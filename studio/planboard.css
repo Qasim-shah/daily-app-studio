@@ -1,0 +1,15 @@
+.planning {
+  margin: 1rem 0;
+  background: var(--page);
+  border-radius: .9rem;
+  padding: clamp(.8rem, 2vw, 1.25rem);
+  overflow-wrap: anywhere;
+}
+.planning .study-facts { margin: 0 0 .85rem; }
+.planning .study-facts > div { border-inline-start-color: var(--accent); }
+.planning .study-track progress { background: var(--line); }
+.planning .study-track progress::-webkit-progress-bar { background: var(--line); }
+.planning .study-advice { margin: .7rem 0 0; font-size: .97rem; }
+.results .study-records td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ds-regular .field select { min-height: 44px; }
+@media print { .planning { break-inside: avoid; } }

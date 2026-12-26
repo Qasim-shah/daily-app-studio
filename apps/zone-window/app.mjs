@@ -14,7 +14,7 @@ function minutesAt(format, time) {
   return Number(hour) * 60 + Number(minute);
 }
 
-export function solve({ date, people, duration }) {
+export function solve({ date, people, duration, view }) {
   const start = Date.parse(date + 'T00:00:00.000Z');
   if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(start) || new Date(start).toISOString().slice(0, 10) !== date) throw new Error('Choose a valid UTC date.');
   const required = Number(duration);
@@ -28,7 +28,7 @@ export function solve({ date, people, duration }) {
     let format, display;
     try {
       format = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-      display = new Intl.DateTimeFormat('en-GB', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      display = new Intl.DateTimeFormat('en-GB', { timeZone, timeZoneName: view === 'slots' ? 'shortOffset' : undefined, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     } catch {
       throw new Error('Unknown time zone for ' + name + '. Use a name such as America/Detroit.');
     }
@@ -45,6 +45,7 @@ export function solve({ date, people, duration }) {
     });
   }
   const rows = [];
+  const slots = [];
   let shared = 0;
   let open = null;
   for (let offset = 0; offset <= 1440; offset += 15) {
@@ -56,12 +57,25 @@ export function solve({ date, people, duration }) {
       const length = offset - open;
       if (length >= required) {
         shared += length;
+        for (let i = open; i + required <= offset; i += 15) slots.push(i);
         rows.push([clock(open) + '–' + clock(offset), length, ...participants.map(({ display }) => display.format(start + open * 60_000) + ' → ' + display.format(time))]);
       }
       open = null;
     }
   }
+  const plan = {
+    facts: [['Possible starts', slots.length], ['First UTC', slots.length ? clock(slots[0]) : '—'], ['Last UTC', slots.length ? clock(slots.at(-1)) : '—']],
+    advice: slots.length ? 'Starts are alternatives at 15-minute intervals. Check each local date before inviting people.' : 'Try a shorter meeting or change the UTC date.'
+  };
+  if (view === 'slots') return {
+    plan, summary:slots.length + ' options for ' + required + ' minutes',
+    note:'UTC date ' + date + '. Local offsets show clock changes during the meeting.',
+    columns:['UTC date','UTC start','UTC end',...participants.map(p=>p.name)],
+    rows:slots.map(i=>[date,clock(i),clock(i+required),...participants.map(({display}) =>
+      display.format(start+i*60000) + ' → ' + display.format(start+(i+required)*60000))])
+  };
   return {
+    plan,
     summary: rows.length ? new Intl.NumberFormat('en', { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(shared / 60) + ' of shared time across ' + rows.length + ' ' + (rows.length === 1 ? 'window' : 'windows') + '.' : 'No shared window fits that meeting length.',
     note: 'Windows fall within the selected UTC day. Local dates may differ.',
     columns: ['UTC window', 'Minutes', ...participants.map(person => person.name)], rows
@@ -74,7 +88,8 @@ export const app = {
   fields: [
     { id: 'people', label: 'Participants', kind: 'area', rows: 5, help: 'One per line. Enter name, IANA time zone, start, and end.' },
     { id: 'date', label: 'UTC date', kind: 'date' },
-    { id: 'duration', label: 'Minimum meeting length', initial: '30', options: [15, 30, 45, 60, 90, 120].map(n => [String(n), n + ' min']) }
+    { id: 'duration', label: 'Minimum meeting length', initial: '30', options: [15, 30, 45, 60, 90, 120].map(n => [String(n), n + ' min']) },
+    { id:'view', label:'Meeting view', initial:'windows', options:[['windows','Shared windows'],['slots','Exact meeting times']] }
   ],
   sample: { people: 'Detroit,America/Detroit,09:00,17:00\nLondon,Europe/London,08:00,16:00', date: '2026-11-30', duration: '30' },
   solve
