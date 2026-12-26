@@ -8,7 +8,8 @@ function date(value) {
   return Number.isFinite(time) && iso(time) === value ? time : NaN;
 }
 
-export function solve({ topics, gaps, deadline, capacity, weekends }) {
+export function solve({ topics, gaps, deadline, capacity, weekends, view = 'sessions' }) {
+  if (!['sessions', 'daily'].includes(view) || !['all', 'weekdays'].includes(weekends)) throw new Error('Choose available days and a schedule view.');
   const limit = Number(capacity);
   const end = date(deadline);
   const offsets = gaps.split(',').map(value => value.trim());
@@ -57,10 +58,29 @@ export function solve({ topics, gaps, deadline, capacity, weekends }) {
     }
   }
   scheduled.sort((a, b) => a[0].localeCompare(b[0]));
+  const agenda = new Map();
+  for (const [date, name, round, minutes] of scheduled) {
+    if (!agenda.has(date)) agenda.set(date, { tasks: [], total: 0 });
+    const entry = agenda.get(date);
+    entry.tasks.push(name + ' (#' + round + ', ' + minutes + ' min)');
+    entry.total += minutes;
+  }
+  const daily = Array.from(agenda, ([date, entry]) =>
+    [date, entry.tasks.join(' · '), entry.total, limit - entry.total, entry.total === limit ? 'Full' : 'Open time']);
+  const peak = Math.max(0, ...used.values());
+  const busiest = daily.find(row => row[2] === peak);
+  const total = scheduled.reduce((sum, row) => sum + row[3], 0);
+  const facts = [['Study days', agenda.size], ['Scheduled time', total + ' min'], ['Peak day', peak + ' min']];
+  const advice = (busiest ? 'Peak workload starts on ' + busiest[0] + ' (' + busiest[3] + ' min free). ' : '') +
+    (pending.length ? 'Extend the deadline or add study time for the unplaced sessions.' : 'Every session fits before or on your deadline.');
+  const grouped = view === 'daily';
   return {
     summary: scheduled.length + ' sessions scheduled · ' + pending.length + ' without a slot',
+    plan: { facts, advice, gauge: ['Sessions placed · ' + scheduled.length + ' of ' + (scheduled.length + pending.length), scheduled.length, scheduled.length + pending.length] },
     note: 'Review offsets count from the first scheduled session. Sessions move forward for the daily limit and selected study days.',
-    columns: ['Date', 'Topic', 'Session', 'Minutes', 'Status'], rows: [...scheduled, ...pending]
+    columns: grouped ? ['Date', 'Study agenda', 'Minutes', 'Minutes free', 'Status'] : ['Date', 'Topic', 'Session', 'Minutes', 'Status'],
+    rows: grouped ? [...daily, ...pending.map(([date, name, round, minutes, status]) =>
+      [date, name + ' (#' + round + ')', minutes, '—', status])] : [...scheduled, ...pending]
   };
 }
 
@@ -72,8 +92,9 @@ export const app = {
     { id: 'gaps', label: 'Review offsets in days', initial: '1,3,7', help: 'Offsets count from each topic’s first scheduled session.' },
     { id: 'deadline', label: 'Last study date', kind: 'date' },
     { id: 'capacity', label: 'Daily minutes available', kind: 'number', initial: '30' },
-    { id: 'weekends', label: 'Available days', initial: 'weekdays', options: [['weekdays', 'Weekdays'], ['all', 'Every day']] }
+    { id: 'weekends', label: 'Available days', initial: 'weekdays', options: [['weekdays', 'Weekdays'], ['all', 'Every day']] },
+    { id: 'view', label: 'Schedule view', initial: 'sessions', options: [['sessions', 'Individual sessions'], ['daily', 'Daily agenda with free time']] }
   ],
-  sample: { topics: 'Topic,Start,Minutes\nPercentages,2026-12-21,15\nRatios,2026-12-21,15', gaps: '1,3', deadline: '2026-12-24', capacity: '30', weekends: 'weekdays' },
+  sample: { topics: 'Topic,Start,Minutes\nPercentages,2026-12-21,15\nRatios,2026-12-21,15', gaps: '1,3', deadline: '2026-12-24', capacity: '30', weekends: 'weekdays', view: 'daily' },
   solve
 };
