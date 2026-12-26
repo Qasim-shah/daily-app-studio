@@ -1,5 +1,5 @@
 import {table,columnIndex} from './common.mjs';
-export function solve({input,row,group,mode,value}) {
+export function solve({input,row,group,mode,value,totals="off"}) {
   const data=table(input);
   const left=columnIndex(data.columns,row.trim()), top=columnIndex(data.columns,group.trim());
   if (left===top) throw new Error('Choose two different grouping columns.');
@@ -33,7 +33,30 @@ export function solve({input,row,group,mode,value}) {
   }
   const headers=[...axes];
   const rows=[...buckets].map(([label,cells])=>[label,...headers.map(key=>format(cells.get(key)||0n))]);
-  return {summary:rows.length+' row groups · '+axes.size+' column groups',
+  const groupCount = rows.length;
+  if (totals==='on') {
+    const unique = (base,taken) => {
+      let label = base, index = 2;
+      while (taken.has(label)) label = base+' '+index++;
+      return label;
+    };
+    const sums = headers.map(()=>0n);
+    let grand = 0n;
+    for (const line of rows) {
+      const cells = buckets.get(line[0]);
+      let sum = 0n;
+      headers.forEach((name,i)=>{
+        const v = cells.get(name) || 0n;
+        sums[i] += v;
+        sum += v;
+      });
+      line.push(format(sum));
+      grand += sum;
+    }
+    headers.push(unique('Row total',new Set([row.trim(),...headers])));
+    rows.push([unique('Column total',buckets),...sums.map(format),format(grand)]);
+  }
+  return {summary:groupCount+' row groups · '+axes.size+' column groups',
     note:'Groups appear in input order. Empty combinations use zero.',columns:[row.trim(),...headers],rows};
 }
 
@@ -79,6 +102,21 @@ export const app = { ...{
       "id": "value",
       "label": "Sum field",
       "help": "Required only for numeric sum."
+    },
+    {
+      "id": "totals",
+      "label": "Totals",
+      "initial": "off",
+      "options": [
+        [
+          "off",
+          "Groups only"
+        ],
+        [
+          "on",
+          "Include row, column and grand totals"
+        ]
+      ]
     }
   ],
   "sample": {
@@ -86,6 +124,7 @@ export const app = { ...{
     "row": "Branch",
     "group": "Status",
     "mode": "sum",
-    "value": "Units"
+    "value": "Units",
+    "totals": "off"
   }
 }, solve };

@@ -4,7 +4,7 @@ function readId(digits, label) {
 }
 const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
-export function solve({ listing, prefix, start, finish }) {
+export function solve({ listing, prefix, start, finish, gaps = 'ranges' }) {
   const lines = listing.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   if (!lines.length || lines.length > 5000) throw new Error('Enter 1 to 5,000 IDs.');
   if (prefix.length > 50) throw new Error('Use a prefix of at most 50 characters.');
@@ -28,6 +28,11 @@ export function solve({ listing, prefix, start, finish }) {
     const amount = before - next;
     if (amount <= 0n) return;
     missing += amount;
+    if (gaps==='individual') {
+      if (missing>5000n) throw new Error('More than 5,000 missing IDs. Choose grouped ranges or narrow the interval.');
+      for (let id=next;id<before;id++) reports.push(['Missing ID',format(id),format(id),'1']);
+      return;
+    }
     reports.push(['Missing range', format(next), format(before - 1n), String(amount)]);
   }
   for (const n of ordered) {
@@ -46,7 +51,7 @@ export function solve({ listing, prefix, start, finish }) {
   gap(high + 1n);
   return {
     summary: String(missing) + ' missing, ' + repeats + ' repeated ' + (repeats === 1 ? 'ID' : 'IDs') + '.',
-    note: 'IDs are compared by number after the prefix. The report groups consecutive gaps instead of listing each missing ID.',
+    note: gaps==='individual' ? 'Each missing ID gets its own row. Leading zeros use the widest ID.' : 'Consecutive gaps are grouped. Choose individual IDs to export each missing number.',
     columns: ['Finding', 'From ID', 'Through ID', 'Count'], rows: reports
   };
 }
@@ -58,8 +63,9 @@ export const app = {
     { id: 'listing', label: 'Record IDs', kind: 'area', file: '.txt', help: 'One ID per line, with a shared prefix if applicable.' },
     { id: 'prefix', label: 'Shared prefix', help: 'Optional. Use the exact characters before the digits.' },
     { id: 'start', label: 'First number', help: 'Optional. Digits only.' },
-    { id: 'finish', label: 'Last number', help: 'Optional. Digits only.' }
+    { id: 'finish', label: 'Last number', help: 'Optional. Digits only.' },
+    { id:'gaps', label:'Missing numbers', initial:'ranges', options:[['ranges','Group consecutive gaps'],['individual','List individual IDs (up to 5,000)']] }
   ],
-  sample: { listing: 'P-0001\nP-0002\nP-0002\nP-0005', prefix: 'P-', start: '0001', finish: '0006' },
+  sample: { listing: 'P-0001\nP-0002\nP-0002\nP-0005', prefix: 'P-', start: '0001', finish: '0006', gaps: 'ranges' },
   solve
 };

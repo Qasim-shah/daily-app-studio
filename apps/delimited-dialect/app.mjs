@@ -12,7 +12,7 @@ function parsed(input,mode,strict=false) {
   }
   return result;
 }
-export function solve({input,dialect}) {
+export function solve({input,dialect,headings="first"}) {
   if (!input.trim()) throw new Error('Paste a delimited table or choose a file.');
   let choice=dialect,records;
   if (dialect==='auto') {
@@ -23,9 +23,10 @@ export function solve({input,dialect}) {
     if (!Object.hasOwn(delimiters,choice)) throw new Error('Choose a supported separator.');
     records=parsed(input,choice,true);
   }
+  if (headings==='create') records.unshift(records[0].map((_,i)=>'Column '+(i+1)));
   const [columns,...rows]=records;
   return {summary:rows.length+' rows · '+names[choice]+(dialect==='auto'?' detected':' selected'),
-    note:'The first row is used as column headings. Formula-like text is escaped in the spreadsheet export.',
+    note:(headings==='create'?'Generated headings keep the first record in your data.':'The first row supplies column headings.')+' Formula-like text is escaped in the spreadsheet export.',
     columns,rows,artifact:{extension:'csv',body:csv(records),type:'text/csv;charset=utf-8'}};
 }
 
@@ -68,10 +69,26 @@ export const app = { ...{
           "Pipe"
         ]
       ]
+    },
+    {
+      "id": "headings",
+      "label": "Column headings",
+      "initial": "first",
+      "options": [
+        [
+          "first",
+          "Use first row"
+        ],
+        [
+          "create",
+          "Generate headings and keep first row"
+        ]
+      ]
     }
   ],
   "sample": {
     "input": "Name;Note\nCasey;\"Large; small\"\nJules;Ready",
-    "dialect": "auto"
+    "dialect": "auto",
+    "headings": "first"
   }
 }, solve };

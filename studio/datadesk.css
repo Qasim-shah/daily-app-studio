@@ -1,0 +1,18 @@
+.results .data-controls {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  gap:.7rem;
+  padding:.9rem;
+  margin:1rem 0 .65rem;
+  background:var(--page);
+  border-radius:.8rem;
+}
+.results .data-controls label { min-width:0; color:var(--accent); font-size:.9rem; font-weight:650; }
+.results .data-controls :is(select,input) { display:block; width:100%; min-height:44px; margin-top:.3rem; font-size:1rem; font-weight:400; }
+.results .data-status { margin:.85rem 0 .45rem; font-size:.91rem; font-variant-numeric:tabular-nums; color:var(--muted); font-weight:600; }
+.data-navigation { display:flex; flex-wrap:wrap; gap:.5rem; margin:.75rem 0; }
+.data-navigation button { min-height:44px; flex:1 1 auto; }
+.results .data-navigation[hidden], .results .data-navigation [hidden], .results .table-scroll[hidden] {display:none}
+.results .data-navigation .data-subset { background:var(--accent); color:white; }
+.results pre.preview { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media print { .data-navigation, .data-controls { display:none; } }

@@ -17,12 +17,17 @@ function keyed(text, key, delimiter, name) {
   return { header, byKey };
 }
 
-export function solve({ before, after, key, separator }) {
+export function solve({ before, after, key, separator, exclude = '' }) {
   if (!key.trim()) throw new Error('Enter the exact name of the key column.');
   const delimiter = separator === 'tab' ? '\t' : ',';
   const left = keyed(before, key, delimiter, 'Previous file');
   const right = keyed(after, key, delimiter, 'Current file');
-  const both = left.header.filter(column => column !== key && right.header.includes(column));
+  const ignored = new Set(exclude.split(/\r?\n/).map(x=>x.trim()).filter(Boolean));
+  for (const name of ignored) {
+    if (name===key) throw new Error('The row key cannot be ignored.');
+    if (!left.header.includes(name) && !right.header.includes(name)) throw new Error('Unknown column to ignore: '+name);
+  }
+  const both = left.header.filter(column => column !== key && !ignored.has(column) && right.header.includes(column));
   const positions = both.map(column => [column, left.header.indexOf(column), right.header.indexOf(column)]);
   const rows = [];
   let added = 0, removed = 0, changed = 0;
@@ -47,11 +52,11 @@ export function solve({ before, after, key, separator }) {
     added++;
     rows.push(['Added row', id, '', '', '']);
   }
-  for (const column of left.header.filter(name => !right.header.includes(name))) rows.push(['Removed column', '', column, '', '']);
-  for (const column of right.header.filter(name => !left.header.includes(name))) rows.push(['Added column', '', column, '', '']);
+  for (const column of left.header.filter(name => !ignored.has(name) && !right.header.includes(name))) rows.push(['Removed column', '', column, '', '']);
+  for (const column of right.header.filter(name => !ignored.has(name) && !left.header.includes(name))) rows.push(['Added column', '', column, '', '']);
   return {
     summary: added + ' added, ' + removed + ' removed, ' + changed + ' changed ' + (changed === 1 ? 'row' : 'rows') + '.',
-    note: 'Cells are compared as exact text. Column changes are listed separately.',
+    note: 'Cells are compared as exact text. Column changes are listed separately. Ignored columns: ' + ignored.size + '.',
     columns: ['Change', 'Row key', 'Column', 'Previous value', 'Current value'], rows
   };
 }
@@ -63,8 +68,9 @@ export const app = {
     { id: 'before', label: 'Previous file', kind: 'area', file: '.csv,.tsv,.txt' },
     { id: 'after', label: 'Current file', kind: 'area', file: '.csv,.tsv,.txt' },
     { id: 'key', label: 'Key column', initial: 'id' },
-    { id: 'separator', label: 'Delimiter', initial: 'comma', options: [['comma', 'Comma (CSV)'], ['tab', 'Tab (TSV)']] }
+    { id: 'separator', label: 'Delimiter', initial: 'comma', options: [['comma', 'Comma (CSV)'], ['tab', 'Tab (TSV)']] },
+    { id: 'exclude', label:'Ignore columns (optional)', kind:'area', rows:2, help:'One header per line. For example, ignore an automatic update timestamp.' }
   ],
-  sample: { before: 'id,part,stock\n001,Washer,12\n002,Seal,9', after: 'stock,id,part\n4,003,Nut\n7,001,Washer', key: 'id', separator: 'comma' },
+  sample: { before: 'id,part,stock\n001,Washer,12\n002,Seal,9', after: 'stock,id,part\n4,003,Nut\n7,001,Washer', key: 'id', separator: 'comma', exclude: '' },
   solve
 };
