@@ -1,15 +1,16 @@
 import { escapeHtml } from './common.mjs';
 
-function exportNodes(nodes) {
+function exportNodes(nodes, open) {
   return '<ul>' + nodes.map(node => {
     const label = escapeHtml(node.label);
     return '<li>' + (node.children.length
-      ? '<details><summary>' + label + '</summary>' + exportNodes(node.children) + '</details>'
+      ? (open ? '<details open>' : '<details>') + '<summary>' + label + '</summary>' + exportNodes(node.children, open) + '</details>'
       : label) + '</li>';
   }).join('') + '</ul>';
 }
 
-export function solve({ title, outline }) {
+export function solve({ title, outline, expanded = 'no' }) {
+  if (!['yes', 'no'].includes(expanded)) throw new Error('Choose an export layout.');
   const heading = title.trim() || 'Outline';
   if (heading.length > 120) throw new Error('Use an outline title up to 120 characters.');
   const source = outline.split(/\r\n|\r|\n/).map((line, index) => ({ line, number: index + 1 }))
@@ -37,9 +38,10 @@ export function solve({ title, outline }) {
     'main{background:#fff;border:1px solid #a6b6c9;padding:1.25rem;border-radius:.6rem;overflow-wrap:anywhere}' +
     'ul{padding-left:1.1rem;list-style:none}li{margin:.35rem 0;border-left:1px solid #a6b6c9;padding-left:.6rem}' +
     'summary{cursor:pointer;font-weight:650}summary:focus-visible{outline:2px solid #174f87;outline-offset:2px}</style>' +
-    '<main><h1>' + safeTitle + '</h1>' + exportNodes(tree) + '</main></html>\n';
+    '<main><h1>' + safeTitle + '</h1>' + exportNodes(tree, expanded==='yes') + '</main></html>\n';
   return {
     summary: source.length + (source.length === 1 ? ' item · ' : ' items · ') + depth + (depth === 1 ? ' level' : ' levels'),
+    note: 'Search shows matching items with their ancestors. The HTML file includes the full outline, initially ' + (expanded==='yes' ? 'expanded.' : 'collapsed.'),
     outline: tree,
     artifact: { extension: 'html', body: page, type: 'text/html;charset=utf-8' }
   };
@@ -51,8 +53,9 @@ export const app = {
   fields: [
     { id: 'title', label: 'Export title (optional)', wide: true },
     { id: 'outline', label: 'Indented notes', kind: 'area', rows: 10, file: '.txt',
-      help: 'Use one item per line. Indent each level with two spaces or one tab, up to eight levels.' }
+      help: 'Use one item per line. Indent each level with two spaces or one tab, up to eight levels.' },
+    { id: 'expanded', label: 'Open downloaded outline', initial: 'no', wide: true, options: [['no', 'Collapsed'], ['yes', 'Fully expanded']] }
   ],
-  sample: { title: 'Design handoff', outline: 'Project setup\n  Meeting notes\n    Final dimensions\n    Export naming\n  Handoff checklist\nDelivery\n  Confirm recipients' },
+  sample: { expanded: 'no', title: 'Design handoff', outline: 'Project setup\n  Meeting notes\n    Final dimensions\n    Export naming\n  Handoff checklist\nDelivery\n  Confirm recipients' },
   solve
 };

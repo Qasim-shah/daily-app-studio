@@ -4,8 +4,12 @@ function labelFor(heading) {
 }
 const escapeLabel = value => value.replace(/[\\\[\]<>]/g, '\\$&');
 
-export function solve({ source, top, depth }) {
+export function solve({ source, top, depth, style = 'hash' }) {
   if (!source.trim()) throw new Error('Paste a Markdown document or open a file.');
+  if (!['hash','both'].includes(style)) throw new Error('Choose a heading style.');
+  const locations = [];
+  let offset = 0;
+  let underlined = 0;
   const min=Number(top), max=Number(depth);
   if (!Number.isInteger(min) || !Number.isInteger(max) || min<1 || max>6 || min>max) {
     throw new Error('Choose ordered heading levels from 1 to 6.');
@@ -21,6 +25,8 @@ export function solve({ source, top, depth }) {
   let fence;
   let comment=false;
   for (const [index,line] of lines.entries()) {
+    const start = offset;
+    offset += line.length + 1;
     if (!fence && index>=insert && (comment || line.trimStart().startsWith('<!--'))) {
       comment=!line.includes('-->');
       revised.push(line);
@@ -33,7 +39,14 @@ export function solve({ source, top, depth }) {
       revised.push(line);
       continue;
     }
-    const match=!fence && index>=insert && line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)\s*$/);
+    let match=!fence && index>=insert && line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)\s*$/);
+    // Support a single paragraph line directly above a Setext underline.
+    const separate = index===insert || !lines[index-1]?.trim() ||
+      /^ {0,3}(?:#{1,6}\s|=+\s*$|-+\s*$)/.test(lines[index-1]);
+    const underline = separate && style === 'both' && !fence && !match && index>=insert &&
+      /^ {0,3}[^\s#>*+\-<]/.test(line) && !/^\d+[.)]\s/.test(line) &&
+      !/^ {0,3}=+\s*$/.test(line) && (lines[index+1]||'').match(/^ {0,3}(=+|-+)[ \t]*$/);
+    if (underline) match = [line, underline[1][0]==='=' ? '#' : '##', line.trim()];
     if (match && match[1].length>=min && match[1].length<=max) {
       const text=labelFor(match[2].replace(/\s+#+\s*$/,''));
       if (text) {
@@ -41,6 +54,9 @@ export function solve({ source, top, depth }) {
         let anchor=stem, n=2;
         while (known.has(anchor)) anchor=stem+'-'+n++;
         known.add(anchor);
+        if (entries.length>=500) throw new Error('Use a document with up to 500 selected headings.');
+        if (underline) underlined++;
+        locations.push({field:'source', start, end:start+line.length, label:'Line '+(index+1)+' · Heading '+match[1].length});
         entries.push({line:index+1,level:match[1].length,text,anchor});
         if (revised.at(-1)?.trim()) revised.push('');
         revised.push('<a name="'+anchor+'"></a>','');
@@ -48,8 +64,7 @@ export function solve({ source, top, depth }) {
     }
     revised.push(line);
   }
-  if (!entries.length) throw new Error('Add # headings in the chosen range.');
-  if (entries.length>500) throw new Error('Use a document with up to 500 selected headings.');
+  if (!entries.length) throw new Error('Add headings that match the selected style and level range.');
   const tree=[];
   const toc=entries.map(({level,text,anchor})=>{
     while (tree.length && tree.at(-1)>=level) tree.pop();
@@ -61,7 +76,10 @@ export function solve({ source, top, depth }) {
   const body=revised.join(newline);
   return {
     summary:entries.length+(entries.length===1?' heading linked':' headings linked'),
-    note:'The download uses custom HTML anchors for the selected # headings. Fenced code and front matter stay outside the contents list.',
+    locations,
+    plan: {facts:[['Hash headings',entries.length-underlined],['Underlined',underlined],['Unique links',entries.length]],
+      advice:'Check the source headings before downloading. The output adds a new contents list and named anchors.'},
+    note:'Fenced code and front matter stay outside the list. Underlined headings use a single title line above = or - marks.',
     columns:['Source line','Level','Heading','Anchor'],rows:entries.map(({line,level,text,anchor})=>[line,level,text,anchor]),
     preview:toc.join('\n'),artifact:{extension:'md',body,type:'text/markdown;charset=utf-8'}
   };
@@ -72,7 +90,8 @@ export const app={
   fields:[
     {id:'source',label:'Markdown document',kind:'area',rows:9,file:'.md,.txt'},
     {id:'top',label:'First heading level',kind:'number',initial:'2'},
-    {id:'depth',label:'Last heading level',kind:'number',initial:'4'}
+    {id:'depth',label:'Last heading level',kind:'number',initial:'4'},
+    {id:'style',label:'Heading style',initial:'hash',options:[['hash','Hash headings only'],['both','Include single-line underlined headings']]}
   ],
-  sample:{source:'# Workshop guide\n\n## Setup\nBring your notes.\n\n### Cables\nLabel the input.\n\n## Setup\nBreakout room.\n\n~~~md\n## Example only\n~~~\n',top:'2',depth:'4'},solve
+  sample:{style:'both',source:'# Workshop guide\n\n## Setup\nBring your notes.\n\n### Cables\nLabel the input.\n\n## Setup\nBreakout room.\n\nResources\n---------\n\n~~~md\n## Example only\n~~~\n',top:'2',depth:'4'},solve
 };

@@ -1,3 +1,4 @@
+import { outlineControls } from '../../studio/writing.mjs';
 import { csv } from './common.mjs';
 
 const element = (tag, parent, options = {}) => {
@@ -466,7 +467,10 @@ export function mount({ title, description, action, fields, sample, solve, slug 
       if (result.review) reviewQueue(detail,result.review,slug);
       if (result.checkGrid) checkGrid(detail,result.checkGrid,slug);
       if (result.laps) lapRecorder(detail,result.laps,slug);
-      if (result.outline) outlineList(detail, result.outline);
+      if (result.outline) {
+        outlineList(detail, result.outline);
+        outlineControls(detail);
+      }
       if (result.gridDemo) {
         const {columns,gap}=result.gridDemo;
         const grid=element('div',detail,{class:'layout-demo','aria-label':'Grid preview'});

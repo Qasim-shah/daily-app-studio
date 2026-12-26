@@ -1,0 +1,30 @@
+.writing-review {
+  margin-block: 1rem;
+  padding: 1rem;
+  background: var(--paper, white);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: .7rem;
+  overflow-wrap: anywhere;
+}
+.writing-review strong, .writing-review label { color: var(--accent); font-size: .95rem; }
+.writing-review p { margin: .55rem 0 0; white-space: pre-wrap; line-height: 1.6; }
+.writing-review p:empty, .writing-actions:empty { display: none; }
+.writing-review mark, .outline-list .writing-match > details > summary,
+.outline-list .writing-match:not(:has(details)) {
+  background: #ffedaa;
+  color: #30200b;
+  border-radius: .18rem;
+}
+.writing-review input { display: block; width: 100%; margin-top: .4rem; }
+.writing-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+.writing-actions button { min-height: 44px; flex: 1 1 auto; }
+.results .outline-list li[hidden] { display: none; }
+@media(max-width: 540px) {
+  .writing-review { padding: .8rem; }
+  .writing-actions .primary { flex-basis: 100%; }
+  .results .outline-list { padding-left: .18rem; }
+  .results .outline-list li { padding-left: .45rem; }
+}
+@media print { .writing-review { display: none; } }
+.results pre.preview { white-space: pre-wrap; overflow-wrap: anywhere; }

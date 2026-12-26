@@ -1,3 +1,5 @@
+import { labelRecords, showPlan } from '../../studio/study.mjs';
+import { review } from '../../studio/writing.mjs';
 import { csv } from './common.mjs';
 
 const element = (tag, parent, options = {}) => {
@@ -458,6 +460,8 @@ export function mount({ title, description, action, fields, sample, solve, slug 
       }
       const result = await solve(values);
       summary.textContent = result.summary;
+      if (result.plan) showPlan(detail, result.plan);
+      review(detail, result.locations, inputs, values);
       if (result.note) element('p', detail, { class: 'help', text: result.note });
       if (result.practice) practiceDeck(detail, result.practice);
       if (result.timer) runningClock(detail,result.timer);
@@ -516,6 +520,7 @@ export function mount({ title, description, action, fields, sample, solve, slug 
           const tr = element('tr', tbody);
           for (const cell of row) element('td', tr, { text: String(cell ?? '') });
         }
+        labelRecords(table);
         if (result.rows.length > 200) element('p', detail, { class: 'help', text: 'Showing the first 200 rows. The download includes all rows.' });
       }
       if (result.preview) {
