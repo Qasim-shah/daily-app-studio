@@ -14,27 +14,39 @@ function capture(root,expected) {
   const actions=element('div',root,{class:'actions'});
   const reset=element('button',actions,{type:'button',class:'secondary',text:'Reset capture'});
   const download=element('button',actions,{type:'button',class:'secondary',text:'Download CSV',disabled:''});
+  const progress=element('p',root,{class:'capture-progress'});
+  const limit=1000;
+  const observed=new Set();
   const held=new Set();
-  let peak=0,start=0;
+  let peak=0,start=0,best=[];
   const log=[];
   function show() {
     for (const [code,label] of state) label.textContent=held.has(code)?'Held':'Released';
-    const text='Peak overlap '+peak+' of '+expected.length;
+    const missing=expected.filter(code=>!observed.has(code));
+    const full=log.length===limit;
+    const text='Peak overlap '+peak+' of '+expected.length+(full?' · Capture full. Download or reset to continue.':peak===expected.length?' · All keys overlapped.':'');
+    progress.textContent=log.length+' / '+limit+' events · '+(missing.length?'Not yet observed — '+missing.join(', '):'Every key observed')+
+      (peak && peak<expected.length?' · Best overlap — '+best.join(', '):'');
     if (status.textContent!==text) status.textContent=text;
   }
   function record(event,down) {
     if (!state.has(event.code) || down && (event.ctrlKey || event.metaKey || event.altKey || event.repeat)) return;
+    if (log.length>=limit) return;
     event.preventDefault();
-    if (log.length>=1000 || down===held.has(event.code)) return;
+    if (down===held.has(event.code)) return;
     if (down) held.add(event.code);
     else held.delete(event.code);
+    if (down) observed.add(event.code);
+    if (held.size>peak) best=[...held];
     peak=Math.max(peak,held.size);
     const time=performance.now();
     if (!log.length) start=time;
     log.push([event.code,down?'Down':'Up',(time-start).toFixed(1),held.size,peak]);
+    if (log.length===limit) held.clear();
     download.disabled=false;
     show();
   }
+  show();
   zone.addEventListener('keydown',event=>record(event,true));
   zone.addEventListener('keyup',event=>record(event,false));
   zone.addEventListener('blur',()=>{
@@ -44,6 +56,8 @@ function capture(root,expected) {
   reset.addEventListener('click',()=>{
     log.length=0;
     peak=0;
+    best=[];
+    observed.clear();
     held.clear();
     download.disabled=true;
     show();

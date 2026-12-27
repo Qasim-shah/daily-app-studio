@@ -1,0 +1,41 @@
+.worklist { min-width: 0; margin: 1.2rem 0; }
+.worklist h3 { font-size: 1.1rem; margin: 0 0 .7rem; }
+.wl-controls, .wl-actions { display: flex; gap: .65rem; flex-wrap: wrap; margin: .7rem 0; }
+.wl-controls { background: var(--page); padding: .9rem; border-radius: .8rem; }
+.wl-controls label { flex: 1 1 12rem; min-width: 0; color: var(--accent); font-size: .9rem; font-weight: 650; }
+.wl-controls input, .wl-controls select { display: block; width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; font-weight: 400; margin-top: .3rem; }
+.wl-actions button { flex: 1 1 auto; min-height: 44px; }
+.results .wl-actions .wl-export { background: var(--accent); color: white; }
+.wl-status, .capture-progress { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .93rem; font-weight: 600; overflow-wrap: anywhere; }
+.worklist [hidden] { display: none !important; }
+.results pre.preview { white-space: pre-wrap; overflow-wrap: anywhere; }
+.results .capture-progress { padding: .9rem; border-inline-start: 3px solid var(--accent); background: var(--page); }
+@media print { .wl-actions, .wl-controls { display: none; } }
+@media screen and (max-width: 560px) {
+  .results .study-records, .results .study-records tbody, .results .study-records tr { display: block; }
+  .results .study-records thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ds-regular .results .table-scroll .study-records td {
+    display: block;
+    padding: .45rem .75rem;
+    max-width: none;
+    min-width: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .results .study-records td:first-child { background: var(--page); font-weight: 700; }
+  .results .study-records td::before {
+    display: block;
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 550;
+  }
+  .results .study-records td:empty::after { content: "—"; }
+}

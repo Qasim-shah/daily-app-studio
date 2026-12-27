@@ -1,3 +1,4 @@
+import { manageReads } from '../../studio/worklist.mjs';
 import { csv } from './common.mjs';
 
 export const element = (tag, parent, options = {}) => {
@@ -395,26 +396,15 @@ export function mount({ title, description, action, fields, sample, solve, slug 
     inputs.set(id, input);
     if (file) {
       const fileLabel = element('label', group, { class: 'file-label', for: id + '-file', text: 'Open ' + label.toLowerCase() + ' from file' });
-      const picker = element('input', fileLabel, { id: id + '-file', type: 'file', accept: file, 'aria-label': 'Open ' + label.toLowerCase() + ' from file' });
-      picker.addEventListener('change', async () => {
-        try {
-          const selected = picker.files[0];
-          if (!selected) return;
-          if (selected.size > 1_048_576) throw new Error('Choose a file up to 1 MiB.');
-          input.value = await selected.text();
-          status.textContent = 'Loaded ' + selected.name + '.';
-        } catch (error) {
-          status.textContent = error.message;
-        } finally {
-          picker.value = '';
-        }
-      });
+      element('input', fileLabel, { id: id + '-file', type: 'file', accept: file, 'aria-label': 'Open ' + label.toLowerCase() + ' from file' });
+
     }
   }
 
   const actions = element('div', form, { class: 'actions' });
   const run = element('button', actions, { type: 'submit', class: 'primary', text: action });
   const example = element('button', actions, { type: 'button', class: 'secondary', text: 'Load example' });
+  manageReads(form, status, example, inputs);
   example.addEventListener('click', () => {
     for (const [name, value] of Object.entries(sample)) {
       const input = inputs.get(name);
