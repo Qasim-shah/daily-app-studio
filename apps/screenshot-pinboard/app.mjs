@@ -48,6 +48,15 @@ function createBoard(root,source) {
   const download=element('button',actions,{type:'button',class:'secondary',text:'Download PNG',disabled:''});
   const listing=element('ul',root,{class:'pin-notes','aria-label':'Annotations'});
   const pins=[];
+  let removed;
+  const undo=element('button',actions,{type:'button',class:'secondary',text:'Restore removed note',disabled:''});
+  undo.onclick=()=>{
+    if(!removed||pins.length>=20)return;
+    pins.splice(removed.index,0,removed.pin);
+    removed=null;
+    draw();
+    caption.focus();
+  };
 
   function draw() {
     const ctx=drawing.getContext('2d');
@@ -75,11 +84,13 @@ function createBoard(root,source) {
       element('span',row,{text:(index+1)+'. '+pin.note});
       const remove=element('button',row,{type:'button',class:'secondary','aria-label':'Remove annotation '+(index+1),text:'Remove'});
       remove.addEventListener('click',()=>{
+        removed={index,pin:pins[index]};
         pins.splice(index,1);
         draw();
         add.focus();
       });
     }
+    undo.disabled=!removed||pins.length>=20;
     download.disabled=!pins.length;
     noteStatus.textContent=pins.length+(pins.length===1?' annotation':' annotations');
   }

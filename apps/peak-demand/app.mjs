@@ -23,7 +23,7 @@ const spec={
     detail:'Daily energy '+(total/1000).toFixed(3)+' kWh. '+(rolling===fixed?'Both window conventions give the same peak.':'The rolling peak is '+(rolling-fixed)+' W higher than the fixed peak.'),
     columns:['Window','Start','End','Peak (W)'],
     rows:[['Fixed',fmt(ix*5),fmt(ix*5+15),fixed],['Rolling',fmt(ir*5),fmt(ir*5+15),rolling]],
-    data:{fixed:[total,fixed,5*ix],rolling:[total,rolling,5*ir]},series};
+    data:{tiedRolling:series.filter(x=>x===rolling).length,tiedFixed:series.filter((x,i)=>i%3===0&&x===fixed).length,windows:series.map((w,i)=>[fmt(5*i),w]),fixed:[total,fixed,5*ix],rolling:[total,rolling,5*ir]},series};
  },
  draw(r,box){
    const h=Math.max(...r.series,1),start=r.data.rolling[2]/5;

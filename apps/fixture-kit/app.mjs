@@ -44,6 +44,8 @@ export function solve({ schema, seed, date, size }) {
   return {
     summary: 'Generated ' + count + ' reproducible ' + (count === 1 ? 'record' : 'records') + '.',
     note: 'The same schema, seed, anchor date, and record count produce identical JSON.',
+    columns: fields.map(([key])=>key.trim()),
+    rows: records.map(record=>fields.map(([key])=>record[key.trim()])),
     preview: body, artifact: { extension: 'json', body, type: 'application/json' }
   };
 }

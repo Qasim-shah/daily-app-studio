@@ -17,6 +17,7 @@ export function solve({expression,after,runs}) {
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(after)||new Date(start).toISOString().slice(0,16)!==after) throw new Error('Enter a five-field cron expression, UTC starting time and 1 to 50 occurrences.');
   const [minute,hour,dom,month,dow]=[picks(parts[0],0,59),picks(parts[1],0,23),picks(parts[2],1,31),picks(parts[3],1,12),picks(parts[4],0,7,true)];
   const rows=[];
+  let previous=start;
   const day=86_400_000,limit=start+366*day;
   for (let t=Math.floor(start/day)*day;t<=limit&&rows.length<count;t+=day) {
     const date=new Date(t);
@@ -26,11 +27,12 @@ export function solve({expression,after,runs}) {
     for (let h=0;h<24&&rows.length<count;h++) if (hour.has(h)) for (let m=0;m<60&&rows.length<count;m++) if (minute.has(m)) {
       const when=t+(h*60+m)*60000;
       if (when<=start||when>limit) continue;
-      rows.push([rows.length+1,new Date(when).toISOString().slice(0,16).replace('T',' ')+' UTC']);
+      rows.push([rows.length+1,new Date(when).toISOString().slice(0,16).replace('T',' ')+' UTC',(when-previous)/60000]);
+      previous=when;
     }
   }
   return {summary:rows.length+' upcoming occurrences',note:'Preview looks up to 366 days ahead in UTC. Either day field can match when both are restricted.',
-    columns:['Occurrence','Time'],rows};
+    columns:['Occurrence','Time','Minutes since prior run or start'],rows};
 }
 
 export const app = { ...{

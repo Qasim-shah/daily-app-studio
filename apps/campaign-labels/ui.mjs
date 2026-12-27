@@ -1,3 +1,4 @@
+import {labelRecords} from '../../studio/study.mjs';
 import {spec,app} from './app.mjs';
 import {insist} from './common.mjs';
 const $=s=>document.querySelector(s);
@@ -19,6 +20,7 @@ function message(title,note,label='Check input',bad=true){
   $('#result').classList.toggle('error',bad);
   out.className='summary'+(bad?' review':'');
   out.replaceChildren(create('div',label,'label'),create('h3',title),create('p',note));
+  $('#viz').nextElementSibling?.matches('.session-extra') && $('#viz').nextElementSibling.remove();
   $('#viz').replaceChildren();
   $('#grid').replaceChildren();
 }
@@ -50,7 +52,26 @@ function run(){
       for(const x of row) tr.append(create('td',x));
     }
     table.setAttribute('aria-label','Results');$('#grid').append(table);
+    labelRecords(table);
     if(spec.draw) spec.draw(r,$('#viz'));
+    const tools=create('div',null,'session-extra');
+    const note=create('p');
+    note.setAttribute('role','status');
+    const toggle=create('button',null,'secondary');
+    toggle.type='button';
+    tools.append(note,toggle);
+    $('#viz').after(tools);
+    note.textContent=Object.entries(r.data.findings).map(([reason,n])=>reason+' × '+n).join(' · ');
+    toggle.textContent='Show issues only';
+    toggle.disabled=!r.warnings.length;
+    toggle.setAttribute('aria-pressed','false');
+    toggle.onclick=()=>{
+      const active=toggle.getAttribute('aria-pressed')!=='true';
+      toggle.setAttribute('aria-pressed',String(active));
+      toggle.textContent=active?'Show all links':'Show issues only';
+      for(const row of body.rows)row.hidden=active&&!row.classList.contains('warn');
+    };
+
     report={tool:spec.title,version:'1.1',columns:r.columns,rows:r.rows,summary:r.title,note:r.detail,values:r.data};
     save.disabled=false;
   } catch(err){message('Review the inputs',err.message)}

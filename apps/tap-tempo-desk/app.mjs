@@ -17,7 +17,16 @@ function renderMeter(root,fixture,window) {
   const tap=element('button',actions,{type:'button',class:'primary',text:'Tap beat'});
   const reset=element('button',actions,{type:'button',class:'secondary',text:'Reset taps'});
   const download=element('button',actions,{type:'button',class:'secondary',text:'Download CSV'});
+  const undo=element('button',actions,{type:'button',class:'secondary',text:'Undo last beat'});
+  undo.onclick=()=>{
+    if (!intervals.length)return;
+    const last=intervals.pop();
+    if (prior!==undefined)prior-=last;
+    show();
+    tap.focus();
+  };
   function show() {
+    undo.disabled=!intervals.length;
     if (intervals.length<2) {
       result.textContent='Tap at least three beats';
       help.textContent='Captured intervals '+intervals.length+'.';

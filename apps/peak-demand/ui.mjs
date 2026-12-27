@@ -1,3 +1,4 @@
+import {labelRecords} from '../../studio/study.mjs';
 import {spec,app} from './app.mjs';
 import {insist} from './common.mjs';
 const $=s=>document.querySelector(s);
@@ -19,6 +20,7 @@ function message(title,note,label='Check input',bad=true){
   $('#result').classList.toggle('error',bad);
   out.className='summary'+(bad?' review':'');
   out.replaceChildren(create('div',label,'label'),create('h3',title),create('p',note));
+  $('#viz').nextElementSibling?.matches('.session-extra') && $('#viz').nextElementSibling.remove();
   $('#viz').replaceChildren();
   $('#grid').replaceChildren();
 }
@@ -50,7 +52,30 @@ function run(){
       for(const x of row) tr.append(create('td',x));
     }
     table.setAttribute('aria-label','Results');$('#grid').append(table);
+    labelRecords(table);
     if(spec.draw) spec.draw(r,$('#viz'));
+    const tools=create('div',null,'session-extra');
+    const note=create('p');
+    note.setAttribute('role','status');
+    const toggle=create('button',null,'secondary');
+    toggle.type='button';
+    tools.append(note,toggle);
+    $('#viz').after(tools);
+    const items=r.series.map((watts,i)=>[i*5,watts]).sort((a,b)=>b[1]-a[1]);
+    const time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    note.textContent=r.data.tiedRolling+' rolling windows at peak · '+r.data.tiedFixed+' fixed windows at peak';
+    toggle.textContent='Show highest windows';
+    const ordered=create('ol');
+    ordered.hidden=true;
+    tools.append(ordered);
+    for(const [start,watts] of items.slice(0,10))ordered.append(create('li',time(start)+'–'+time(start+15)+' · '+watts+' W'));
+    toggle.setAttribute('aria-expanded','false');
+    toggle.onclick=()=>{
+      ordered.hidden=!ordered.hidden;
+      toggle.setAttribute('aria-expanded',String(!ordered.hidden));
+      toggle.textContent=ordered.hidden?'Show highest windows':'Hide highest windows';
+    };
+
     report={tool:spec.title,version:'1.1',columns:r.columns,rows:r.rows,summary:r.title,note:r.detail,values:r.data};
     save.disabled=false;
   } catch(err){message('Review the inputs',err.message)}

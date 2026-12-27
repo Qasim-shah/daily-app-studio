@@ -1,3 +1,4 @@
+import { session, report as reviewReport } from '../../studio/session.mjs';
 import { csv } from './common.mjs';
 
 const element = (tag, parent, options = {}) => {
@@ -67,6 +68,21 @@ function runningClock(root, stages) {
   const actions = element('div', panel, { class:'actions' });
   const toggle = element('button', actions, { type:'button', class:'primary', text:'Start clock' });
   const restart = element('button', actions, { type:'button', class:'secondary', text:'Reset clock' });
+  const back=element('button',actions,{type:'button',class:'secondary',text:'Previous stage'});
+  const ahead=element('button',actions,{type:'button',class:'secondary',text:'Next stage'});
+  const progress=element('p',panel,{class:'session-extra',role:'status'});
+  function jump(to){
+    if(!stages[to])return;
+    stop();
+    index=to;
+    remaining=stages[index][1]*1000;
+    toggle.hidden=false;
+    toggle.textContent='Start clock';
+    render();
+    toggle.focus();
+  }
+  back.onclick=()=>jump(index-1);
+  ahead.onclick=()=>jump(index+1);
   let index=0, remaining=stages[0][1]*1000, deadline=0, handle=null;
   const stop = () => {
     if (handle !== null) clearInterval(handle);
@@ -74,6 +90,10 @@ function runningClock(root, stages) {
   };
   function render() {
     const stage=stages[index];
+    back.disabled=index===0;
+    ahead.disabled=index>=stages.length-1;
+    const text=stage?'Stage '+(index+1)+' of '+stages.length+(stages[index+1]?' · Next — '+stages[index+1][0]:' · Final stage'):'All stages complete';
+    if(progress.textContent!==text)progress.textContent=text;
     const label=stage ? stage[0] : 'Rehearsal complete';
     if (title.textContent!==label) title.textContent=label;
     const seconds=Math.ceil(remaining/1000);
@@ -198,20 +218,8 @@ export function mount({ title, description, action, fields, sample, solve, slug 
     inputs.set(id, input);
     if (file) {
       const fileLabel = element('label', group, { class: 'file-label', for: id + '-file', text: 'Open ' + label.toLowerCase() + ' from file' });
-      const picker = element('input', fileLabel, { id: id + '-file', type: 'file', accept: file, 'aria-label': 'Open ' + label.toLowerCase() + ' from file' });
-      picker.addEventListener('change', async () => {
-        try {
-          const selected = picker.files[0];
-          if (!selected) return;
-          if (selected.size > 1_048_576) throw new Error('Choose a file up to 1 MiB.');
-          input.value = await selected.text();
-          status.textContent = 'Loaded ' + selected.name + '.';
-        } catch (error) {
-          status.textContent = error.message;
-        } finally {
-          picker.value = '';
-        }
-      });
+      element('input', fileLabel, { id: id + '-file', type: 'file', accept: file, 'aria-label': 'Open ' + label.toLowerCase() + ' from file' });
+
     }
   }
 
@@ -241,11 +249,13 @@ export function mount({ title, description, action, fields, sample, solve, slug 
   const resultsTitle = element('h2', output, { id: 'results-title', text: 'Results', tabindex: '-1' });
   const summary = element('p', output, { id: 'summary', class: 'summary', role: 'status', text: 'Enter your inputs or load the example.' });
   const detail = element('div', output);
+  const begin = session(form, status, example, inputs, detail, summary, true);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (run.disabled) return;
     run.disabled = true;
     detail.replaceChildren();
+    const current = begin();
     output.classList.remove('error');
     status.textContent = '';
 
@@ -259,6 +269,7 @@ export function mount({ title, description, action, fields, sample, solve, slug 
         }
       }
       const result = await solve(values);
+      if (!current()) return;
       summary.textContent = result.summary;
       if (result.note) element('p', detail, { class: 'help', text: result.note });
       if (result.practice) practiceDeck(detail, result.practice);
@@ -281,18 +292,8 @@ export function mount({ title, description, action, fields, sample, solve, slug 
           element('span', item, { text: label + ' ' + color });
         }
       }
-      if (result.columns && result.rows.length) {
-        const scroll = element('div', detail, { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': 'Results table' });
-        const table = element('table', scroll, { 'aria-label': 'Results' });
-        const heading = element('tr', element('thead', table));
-        for (const label of result.columns) element('th', heading, { scope: 'col', text: label });
-        const tbody = element('tbody', table);
-        for (const row of result.rows.slice(0, 200)) {
-          const tr = element('tr', tbody);
-          for (const cell of row) element('td', tr, { text: String(cell ?? '') });
-        }
-        if (result.rows.length > 200) element('p', detail, { class: 'help', text: 'Showing the first 200 rows. The download includes all rows.' });
-      }
+      const profile = {"focus": 1, "title": "Jump between rehearsal stages"};
+      reviewReport(detail, result, profile, values, rows => save(slug + '-view.csv', csv(rows), 'text/csv;charset=utf-8'));
       if (result.preview) {
         element('pre', detail, { class: 'preview', text: result.preview.slice(0, 6000), tabindex: '0', 'aria-label': 'Output preview' });
         if (result.preview.length > 6000) element('p', detail, { class: 'help', text: 'The download includes the complete output.' });
@@ -301,10 +302,11 @@ export function mount({ title, description, action, fields, sample, solve, slug 
         extension: 'csv', body: csv([result.columns, ...result.rows]), type: 'text/csv;charset=utf-8'
       } : null);
       if (artifact) {
-        const download = element('button', detail, { type: 'button', class: 'secondary download', text: 'Download ' + artifact.extension.toUpperCase() });
+        const download = element('button', detail, { type: 'button', class: 'secondary download', text: 'Download original ' + artifact.extension.toUpperCase() });
         download.addEventListener('click', () => save(slug + '.' + artifact.extension, artifact.body, artifact.type));
       }
     } catch (error) {
+      if (!current()) return;
       output.classList.add('error');
       summary.textContent = error.message;
     } finally {

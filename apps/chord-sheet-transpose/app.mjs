@@ -16,6 +16,7 @@ export function solve({ source, semitones, spelling }) {
   }
   if (!source.trim()) throw new Error('Paste a ChordPro lead sheet or open a file.');
   const names = spelling === 'flat' ? flat : sharp;
+  const mappings = new Map();
   let changes = 0;
   let keys = 0;
   function transpose(value) {
@@ -42,6 +43,9 @@ export function solve({ source, semitones, spelling }) {
     return line.replace(/\[([^\]\r\n]+)\]/g,(original,token) => {
       const conversion = transpose(token);
       if (!conversion) return original;
+      const row=mappings.get(token) || [token, conversion, 0];
+      row[2]++;
+      mappings.set(token,row);
       changes++;
       return '[' + conversion + ']';
     });
@@ -49,6 +53,7 @@ export function solve({ source, semitones, spelling }) {
   if (!changes) throw new Error('Add chords in ChordPro brackets, such as [Am] or [G/B].');
   return {
     summary: changes + (changes === 1 ? ' chord processed · ' : ' chords processed · ') + keys + (keys === 1 ? ' key tag' : ' key tags'),
+    columns:['Original','Transposed','Occurrences'],rows:[...mappings.values()],
     preview:body,
     artifact:{extension:'cho',body,type:'text/plain;charset=utf-8'}
   };

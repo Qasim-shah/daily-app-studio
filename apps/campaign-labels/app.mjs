@@ -32,7 +32,7 @@ const spec={
    return {title:issues.length?issues.length+' to review':'All labels match',
     detail:(verdicts.length-issues.length)+' of '+verdicts.length+' links match approved values exactly. No links were requested or modified.',
     columns:['Link','Finding','Action'],rows:verdicts.map((x,i)=>[i+1,x,x==='exact'?'Pass':'Review']),
-    warnings:issues,data:{checked:verdicts.length,review:issues.length}};
+    warnings:issues,data:{findings:verdicts.reduce((t,x)=>{t[x]=(t[x]||0)+1;return t},{}),checked:verdicts.length,review:issues.length}};
  }
 };
 

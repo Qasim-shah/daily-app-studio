@@ -54,7 +54,12 @@ export async function solve({ files, mode, backdrop }) {
   raster.close();
 
   const modified = context.getImageData(x, labelHeight, width, height);
+  const original = modified.data.slice();
   simulate(modified.data, selected.matrix);
+  let changed=0;
+  for(let i=0;i<original.length;i+=4) {
+    if(original[i]!==modified.data[i] || original[i+1]!==modified.data[i+1] || original[i+2]!==modified.data[i+2]) changed++;
+  }
   context.putImageData(modified, panelWidth + gutter + x, labelHeight);
   context.fillStyle = '#152f25';
   context.fillRect(0, 0, output.width, labelHeight);
@@ -67,6 +72,8 @@ export async function solve({ files, mode, backdrop }) {
   return {
     summary: selected.label + ' comparison ready',
     note: 'The simulation approximates a full-severity color vision deficiency using the Machado model. Compare labels and shapes as well as colors.',
+    columns: ['Compared pixels','RGB changed','Share changed'],
+    rows: [[width*height,changed,(100*changed/(width*height)).toFixed(1)+'%']],
     image: { blob, alt: 'Original graphic beside the ' + selected.label.toLowerCase() + ' simulation' },
     artifact: { extension: 'png', body: blob, type: 'image/png' }
   };

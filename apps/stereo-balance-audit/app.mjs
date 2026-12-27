@@ -4,6 +4,7 @@ export function levels(left,right) {
   let meanLeft=0,meanRight=0,meanCross=0,peakLeft=0,peakRight=0;
   for (let i=0;i<left.length;i++) {
     const a=left[i],b=right[i];
+    if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error('Invalid decoded samples. Try a different stereo export.');
     meanLeft+=a*a;
     meanRight+=b*b;
     meanCross+=a*b;
@@ -29,10 +30,10 @@ export async function solve({ files,threshold }) {
   const value=levels(audio.getChannelData(0),audio.getChannelData(1));
   const silent=value.rmsLeft===0 || value.rmsRight===0;
   const gap=silent?Infinity:20*Math.log10(value.rmsLeft/value.rmsRight);
-  const status=silent?'Includes a silent channel':Math.abs(gap)>limit+1e-7?'Above the channel difference limit':'Within the channel difference limit';
+  const status=value.rmsLeft===0 && value.rmsRight===0?'Both channels silent':silent?'Includes a silent channel':Math.abs(gap)>limit+1e-7?'Above the channel difference limit':'Within the channel difference limit';
   return {
     summary:audio.duration.toFixed(3)+' s stereo · '+status,
-    note:'Levels are measured on the decoded 48 kHz samples. The channel similarity uses the full selection.',
+    note:(silent?'':(gap>0?'Left is louder. ':gap<0?'Right is louder. ':'Equal RMS. '))+'Levels are measured on the decoded 48 kHz samples. The channel similarity uses the full selection.',
     columns:['Measure','Left','Right','Summary'],
     rows:[
       ['RMS (dBFS)',db(value.rmsLeft),db(value.rmsRight),silent?'—':gap.toFixed(2)+' dB left minus right'],
