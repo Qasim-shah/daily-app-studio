@@ -100,3 +100,38 @@ footer { color:var(--muted); max-width:77rem; margin:auto; padding:0 clamp(1rem,
 .pin-notes { list-style:none; padding:0; }
 .pin-notes li { display:flex; align-items:center; gap:.6rem; justify-content:space-between; padding:.42rem 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
 .key-capture { cursor:default; background:var(--page); border-radius:.4rem; padding:1rem; width:100%; }
+
+.ds-regular .results .data-navigation button.data-subset { background: var(--accent); color: white; }
+.ds-regular .results .data-navigation button.data-subset:hover:enabled { filter: brightness(.88); }
+.ds-regular .results .data-controls select { min-width: 0; }
+.ds-regular .results .table-scroll { max-width: 100%; }
+
+/* Keep labels attached to values even without container query support. */
+@media screen and (max-width: 560px) {
+  .results .study-records, .results .study-records tbody, .results .study-records tr { display: block; }
+  .results .study-records thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ds-regular .results .table-scroll .study-records td {
+    display: block;
+    padding: .45rem .75rem;
+    max-width: none;
+    min-width: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .results .study-records td:first-child { background: var(--page); font-weight: 700; }
+  .results .study-records td::before {
+    display: block;
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 550;
+  }
+  .results .study-records td:empty::after { content: "—"; }
+}

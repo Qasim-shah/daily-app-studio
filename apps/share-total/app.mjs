@@ -13,7 +13,7 @@ function formatUnits(value, digits) {
   return padded.slice(0,-digits) + '.' + padded.slice(-digits);
 }
 
-export function solve({ values, precision }) {
+export function solve({ values, precision, view = 'shares' }) {
   const data = table(values, 'The share CSV');
   const labelColumn = columnIndex(data.columns,'Category');
   const valueColumn = columnIndex(data.columns,'Value');
@@ -36,22 +36,45 @@ export function solve({ values, precision }) {
   }
   const totalUnits = 100n * 10n ** BigInt(digits);
   const rows = [];
+  let adjusted = 0, ties = 0, hidden = 0;
   for (const [group, entries] of buckets) {
     const total = [...entries.values()].reduce((sum, entry) => sum + entry.units,0n);
     if (!total) throw new Error('Group ' + group + ' needs a positive total.');
     const allocations = [...entries.entries()].map(([label,{ raw, units }], index) => {
       const quotient = totalUnits * units;
-      return { label, raw, rounded: quotient / total, rem: quotient % total, index };
+      const nearest = (2n * quotient + total) / (2n * total);
+      return { label, raw, nearest, units, rounded: quotient / total, rem: quotient % total, index };
     });
     const remaining = Number(totalUnits - allocations.reduce((sum, row) => sum + row.rounded,0n));
     const ranked = [...allocations].sort((a,b) => a.rem === b.rem ? a.index - b.index : a.rem > b.rem ? -1 : 1);
     for (const entry of ranked.slice(0,remaining)) entry.rounded++;
-    rows.push(...allocations.map(({label,raw,rounded}) => [group,label,raw,formatUnits(rounded,digits)]));
+    const tied = remaining > 0 && remaining < ranked.length && ranked[remaining - 1].rem === ranked[remaining].rem;
+    if (tied) ties++;
+    for (const {label, raw, nearest, rounded, units, rem} of allocations) {
+      const flags = [];
+      if (rounded !== nearest) {
+        adjusted++;
+        flags.push(rounded > nearest ? 'Raised' : 'Lowered');
+      }
+      if (units > 0n && rounded === 0n) {
+        hidden++;
+        flags.push('Positive share shown as zero');
+      }
+      if (tied && rem === ranked[remaining].rem) flags.push('Tie at cutoff');
+      const balanced = formatUnits(rounded, digits);
+      if (view === 'audit') rows.push([group, label, raw, formatUnits(nearest, digits), balanced, flags.join(' · ') || 'Unchanged']);
+      else rows.push([group, label, raw, balanced]);
+    }
   }
   return {
     summary: buckets.size + (buckets.size === 1 ? ' group totals ' : ' groups total ') + formatUnits(totalUnits,digits) + '% each',
+    plan: {
+      facts: [['Adjusted labels', adjusted], ['Positive shares at zero', hidden], ['Groups with ties', ties]],
+      advice: hidden ? 'Some positive categories display as zero. Increase precision if possible or include the raw values.'
+        : 'The rounding audit compares ordinary rounding (half up) with labels balanced to exactly 100%.'
+    },
     note: 'Rounding units go to the largest fractional shares. Equal remainders follow CSV row order.',
-    columns: ['Group','Category','Original value','Display share (%)'],
+    columns: view === 'audit' ? ['Group','Category','Original value','Half up (%)','Balanced (%)','Finding'] : ['Group','Category','Original value','Display share (%)'],
     rows
   };
 }
@@ -62,7 +85,8 @@ export const app = {
   fields: [
     { id: 'values', label: 'Share values CSV', kind: 'area', rows: 7, file: '.csv',
       help: 'Use Category and Value columns. Add an optional Group column to calculate separate totals.' },
-    { id: 'precision', label: 'Decimal places', initial: '1', options: [['0','Whole percentages'],['1','One decimal'],['2','Two decimals']] }
+    { id: 'precision', label: 'Decimal places', initial: '1', options: [['0','Whole percentages'],['1','One decimal'],['2','Two decimals']] },
+    { id: 'view', label: 'Report', initial: 'shares', options: [['shares','Chart labels'],['audit','Rounding audit']] }
   ],
   sample: { precision: '1', values: 'Group,Category,Value\nMorning,Walk,1\nMorning,Bike,1\nMorning,Bus,1\nEvening,Walk,3\nEvening,Bus,7' },
   solve
