@@ -26,6 +26,15 @@
   <select id="ds-topic" aria-label="Choose category"><option value="">All categories</option></select>
   <select id="ds-sort" aria-label="Sort tools"><option value="catalog">Newest first</option><option value="abc">Name, A–Z</option><option value="cba">Name, Z–A</option></select>
  </div>
+ <details id="ds-workflow" hidden>
+  <summary>Task checklists <span>Follow a project step by step</span></summary>
+  <div class="ds-route-head">
+   <select id="ds-route" aria-label="Choose a task"></select>
+   <p id="ds-progress" role="status"></p>
+  </div>
+  <ol id="ds-steps" aria-label="Task steps"></ol>
+  <p id="ds-retention"></p>
+ </details>
  <div class="ds-library-head">
   <div class="ds-tabs" role="group" aria-label="Tool collection"><button type="button" id="ds-all" aria-pressed="true">All tools</button><button type="button" id="ds-pins" aria-pressed="false">Pinned</button></div>
   <p role="status" id="status">Loading tools…</p>

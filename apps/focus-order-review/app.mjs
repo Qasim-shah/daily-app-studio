@@ -18,7 +18,7 @@ function describe(element) {
   return kind + id + (label ? ' · ' + label : '');
 }
 
-export function solve({ source,show }) {
+export function solve({ source,show,report }) {
   if (!source.trim()) throw new Error('Paste a page fragment or choose an HTML file.');
   const frame = document.createElement('template');
   frame.innerHTML = source;
@@ -67,7 +67,23 @@ export function solve({ source,show }) {
   const queue = new Map(eligible.map((item,index)=>[item,index+1]));
   const positives = eligible.filter(item=>item.tab>0).length;
   const displayed = show==='all' ? [...eligible,...items.filter(item=>item.reason)] : eligible;
+  const natural = items.filter(item=>!item.reason);
+  const actions = natural.map((item,index)=>{
+    const change = queue.get(item)-(index+1);
+    const step = item.flags.includes('Inside aria-hidden') ? 'Remove the hidden focus stop or expose the control.' :
+      item.tab>0 ? 'Review positive tabindex and prefer logical markup order.' :
+      item.flags.length ? 'Use a valid integer tabindex.' : change ? 'Verify the shifted position with a keyboard.' : 'Confirm visible focus.';
+    return [describe(item.element),queue.get(item),index+1,change,step];
+  });
+  const plan = {
+    facts:[['Tab stops',eligible.length],['Moved',actions.filter(r=>r[3]).length],['Inside aria-hidden',natural.filter(i=>i.flags.includes('Inside aria-hidden')).length]],
+    advice:'Compare current positions with markup order among the same eligible controls. Test forward and reverse navigation.'
+  };
+  if (report === 'actions') return {plan,summary:'Tab sequence comparison',
+    note:'Shift equals current position minus markup position. Excluded candidates stay excluded.',
+    columns:['Element','Current stop','Markup stop','Shift','Next step'],rows:actions};
   return {
+    plan,
     summary: eligible.length + (eligible.length===1?' tab stop · ':' tab stops · ') + positives + ' with positive tabindex',
     note:'This estimates forward tab order from static markup and inline attributes. Test the running page for styles, scripting, and browser behavior.',
     columns:['Tab position','Element','DOM candidate','Tab index','Finding'],

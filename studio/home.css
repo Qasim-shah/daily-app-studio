@@ -60,3 +60,22 @@
  .ds-search input::placeholder{font-size:14px}
 }
 @media(max-width:365px){.ds-local{display:none}.ds-tabs button{padding-inline:10px}#status{font-size:12px}}
+#ds-workflow {
+ background:#e6eee7; border:1px solid #c7d9cc; border-radius:14px;
+ margin:0 0 1.1rem; padding:0 1rem; color:#173f34;
+}
+#ds-workflow summary { cursor:pointer; padding:.9rem 0; font-weight:650; }
+#ds-workflow summary span { margin-left:.5rem; font-size:.85rem; font-weight:500; }
+.ds-route-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+#ds-route { color:inherit; font:inherit; background:white; padding:.6rem; min-height:44px; max-width:100%; border:1px solid #82978d; border-radius:9px; }
+#ds-progress { font-size:.95rem; font-weight:650; margin:0; }
+#ds-steps { padding:0; margin:.75rem 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:.55rem; list-style:none; }
+#ds-steps li { display:flex; align-items:center; border-radius:10px; background:white; padding:.35rem; min-width:0; }
+#ds-steps input { cursor:pointer; width:22px; height:22px; accent-color:#14513e; margin:.65rem; flex:none; }
+#ds-steps a { flex:1; position:relative; text-decoration:none; padding:.5rem 1.8rem .5rem .3rem; overflow-wrap:anywhere; }
+#ds-steps a:hover strong { text-decoration:underline; }
+#ds-steps span { display:block; font-size:.86rem; margin-top:.2rem; color:#445d54; }
+#ds-steps svg { position:absolute; top:.5rem; right:.4rem; width:1rem; }
+#ds-steps input:checked + a strong { text-decoration:line-through; }
+#ds-retention { font-size:.86rem; margin:.7rem 0 1rem; }
+@media(max-width:600px){ #ds-workflow summary span { display:none; } #ds-route { width:100%; } }

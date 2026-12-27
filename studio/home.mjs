@@ -55,3 +55,89 @@ document.addEventListener('keydown',e=>{
 });
 
 update();
+
+// A workflow only stores explicit check marks. The source documents never enter the library.
+const workflows = [
+  ['Review a web page', [
+    ['outline-check','Check the heading hierarchy'],
+    ['anchor-ledger','Repair broken internal links'],
+    ['alt-inventory','Review image descriptions'],
+    ['form-labels','Match prompts to fields'],
+    ['table-access','Check table headers'],
+    ['focus-order-review','Trace the tab sequence']
+  ]],
+  ['Clean a spreadsheet', [
+    ['delimited-dialect','Identify the file format'],
+    ['column-map','Align the column names'],
+    ['sequence-check','Find missing or repeated IDs'],
+    ['row-delta','Check changes against the original']
+  ]],
+  ['Plan an event', [
+    ['zone-window','Find a shared time'],
+    ['equipment-window','Check equipment demand'],
+    ['run-sheet','Fit the agenda to the venue hours'],
+    ['door-check','Prepare guest check-in']
+  ]],
+  ['Prepare a product shipment', [
+    ['variant-grid','Map the product codes'],
+    ['kit-check','Confirm component stock'],
+    ['box-fit','Compare padded dimensions'],
+    ['carton-scans','Reconcile packed quantities']
+  ]]
+];
+const checklist=$('#ds-workflow'), chooser=$('#ds-route'), steps=$('#ds-steps'), progress=$('#ds-progress');
+const bySlug=new Map(data.map(a=>[a.slug,a]));
+const memory=new Map();
+let local=true;
+const prefix='daily-studio.check.v1.';
+function checked(slug){
+ if(local)try{return localStorage.getItem(prefix+slug)==='1'}catch{local=false}
+ return memory.get(slug)===true;
+}
+function describeProgress(){
+ const boxes=steps.querySelectorAll('input');
+ const count=Array.from(boxes).filter(box=>box.checked).length;
+ progress.textContent=count+' of '+boxes.length+' done'+(count===boxes.length?' · Checklist complete':'');
+ $('#ds-retention').textContent=local?'Checks stay in this browser. Each tool opens in a new tab.':'Checks last on this page only. Each tool opens in a new tab.';
+}
+function renderSteps(){
+ const selected=workflows[Number(chooser.value)];
+ if(!selected)return;
+ steps.replaceChildren();
+ for(const [slug,label] of selected[1]){
+  const item=node('li'), check=node('input'), link=node('a'), description=node('span','',label);
+  const tool=bySlug.get(slug);
+  if(!tool)continue;
+  check.type='checkbox';
+  check.setAttribute('aria-label','Complete '+tool.title);
+  check.checked=checked(slug);
+  memory.set(slug,check.checked);
+  check.addEventListener('change',()=>{
+   memory.set(slug,check.checked);
+   if(local)try{
+    if(check.checked)localStorage.setItem(prefix+slug,'1');
+    else localStorage.removeItem(prefix+slug);
+   }catch{local=false}
+   describeProgress();
+  });
+  link.href='./apps/'+slug+'/';
+  link.target='_blank';
+  link.rel='noopener';
+  link.append(node('strong','',tool.title),description,icon('launch'));
+  item.append(check,link);
+  steps.append(item);
+ }
+ describeProgress();
+}
+workflows.forEach(([title,pairs],index)=>{
+ if(pairs.every(([slug])=>bySlug.has(slug)))chooser.add(new Option(title,String(index)));
+});
+checklist.hidden=!chooser.length;
+chooser.addEventListener('change',renderSteps);
+checklist.addEventListener('toggle',()=>{if(checklist.open)renderSteps()});
+window.addEventListener('storage',event=>{
+ if(!local || !checklist.open || (event.key && !event.key.startsWith(prefix)))return;
+ const focused=steps.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
+ renderSteps();
+ if(focused)Array.from(steps.querySelectorAll('input')).find(el=>el.getAttribute('aria-label')===focused)?.focus({preventScroll:true});
+});

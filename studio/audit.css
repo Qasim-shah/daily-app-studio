@@ -1,0 +1,23 @@
+.results .audit {
+  border: 1px solid var(--line);
+  border-top: .25rem solid var(--accent);
+  border-radius: .9rem;
+  padding: 1rem;
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+}
+.audit [role=status] { color: var(--accent); font-weight: 650; margin: 0; line-height: 1.5; }
+.audit dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .4rem .8rem; }
+.audit dt { font-weight: 600; color: var(--muted); }
+.audit dd { margin: 0; font-variant-numeric: tabular-nums; }
+.audit > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+.audit button { flex: 1 0 auto; min-height: 44px; }
+.ds-regular .results .audit button.secondary:nth-child(2), .ds-regular .results .data-navigation button.data-subset { background: var(--accent); color: white; }
+.audit button[hidden], .ds-regular form .field[hidden] { display: none; }
+.audit .help { margin: .9rem 0 0; }
+@media (max-width: 32rem) {
+  .audit button { flex-basis: 100%; }
+  .audit dl { grid-template-columns: minmax(0,1fr); gap: .15rem; }
+  .audit dd { margin-bottom: .4rem; }
+}
+@media print { .results .audit { display: none; } }
