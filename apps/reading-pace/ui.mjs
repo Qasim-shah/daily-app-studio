@@ -19,6 +19,83 @@ function save(name, body, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function readingSchedule(parent, {columns, rows}, values) {
+  const controls = element('section', parent, {class:'reader', 'aria-label':'Reading schedule'});
+  const label = element('label', controls, {text:'Check a date'});
+  const date = element('input', label, {type:'date', class:'reader-day', min:values.start, max:values.finish > rows.at(-1)[0] ? values.finish : rows.at(-1)[0]});
+  date.value = rows[0][0];
+  const find = element('button', controls, {text:'Find day', type:'button', class:'primary'});
+  const target = element('p', controls, {class:'reader-target', role:'status'});
+  const nav = element('div', parent, {class:'reader-nav'});
+  const back = element('button', nav, {type:'button', class:'secondary', text:'Previous 14'});
+  const next = element('button', nav, {type:'button', class:'secondary', text:'Next 14'});
+  const count = element('p', parent, {role:'status', class:'help'});
+  const scroll = element('div', parent, {class:'table-scroll', tabindex:'0', role:'region', 'aria-label':'Reading days'});
+  const table = element('table', scroll, {'aria-label':'Results'});
+  const heading = element('tr', element('thead', table));
+  for (const text of columns) element('th', heading, {scope:'col', text});
+  const body = element('tbody', table);
+  const size = 14;
+  let start = 0;
+  const totalThrough = index => rows.slice(0,index+1).reduce((n,r)=>n+r[2],Number(values.completed));
+  function render(index, moveFocus) {
+    start = Math.floor(index / size) * size;
+    const end = Math.min(start + size, rows.length);
+    const [day, pages] = rows[index];
+    const previous = totalThrough(index-1);
+    const dayOff = date.value !== day;
+    target.textContent = (dayOff ? 'Day off. '+(previous ? 'Through page '+previous+'. ' : '')+'Next reading on ' : 'Reading on ') +
+      day+' · '+(rows[index][2]===1?'page ':'pages ')+pages+'. '+totalThrough(index)+' of '+values.total+' pages planned by then.';
+    count.textContent = 'Reading days '+(start+1)+'–'+end+' of '+rows.length+'. The CSV includes the whole plan.';
+    nav.hidden = rows.length <= size;
+    back.disabled = start === 0;
+    next.disabled = end === rows.length;
+    body.replaceChildren();
+    let selected;
+    for (let i=start; i<end; i++) {
+      const row = element('tr', body);
+      for (const cell of rows[i]) element('td',row,{text:String(cell??'')});
+      if (i===index) {
+        row.setAttribute('aria-current','date');
+        row.tabIndex = -1;
+        selected = row;
+      }
+    }
+    labelRecords(table);
+    if (moveFocus) selected.focus();
+  }
+  function locate() {
+    if (!date.value || !date.validity.valid) {
+      target.textContent = 'Choose a date from '+date.min+' through '+date.max+'.';
+      date.setAttribute('aria-invalid','true');
+      date.focus();
+      return;
+    }
+    date.removeAttribute('aria-invalid');
+    const index = rows.findIndex(row=>row[0]>=date.value);
+    if (index<0) {
+      render(rows.length-1,true);
+      target.textContent = 'Plan complete by this date. Last reading on '+rows.at(-1)[0]+'.';
+      return;
+    }
+    render(index,true);
+  }
+  function step(offset) {
+    const index = start + offset;
+    if (index<0 || index>=rows.length) return;
+    date.value = rows[index][0];
+    date.removeAttribute('aria-invalid');
+    render(index,true);
+  }
+  date.addEventListener('keydown',event=>{
+    if (event.key==='Enter' && !event.isComposing) { event.preventDefault(); locate(); }
+  });
+  find.onclick = locate;
+  back.onclick = () => step(-size);
+  next.onclick = () => step(size);
+  render(0,false);
+}
+
 export function mount({ title, description, action, fields, sample, solve, slug }) {
   const main = document.querySelector('main');
   const header = element('header', main);
@@ -123,17 +200,7 @@ export function mount({ title, description, action, fields, sample, solve, slug 
         }
       }
       if (result.columns && result.rows.length) {
-        const scroll = element('div', detail, { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': 'Results table' });
-        const table = element('table', scroll, { 'aria-label': 'Results' });
-        const heading = element('tr', element('thead', table));
-        for (const label of result.columns) element('th', heading, { scope: 'col', text: label });
-        const tbody = element('tbody', table);
-        for (const row of result.rows.slice(0, 200)) {
-          const tr = element('tr', tbody);
-          for (const cell of row) element('td', tr, { text: String(cell ?? '') });
-        }
-        labelRecords(table);
-        if (result.rows.length > 200) element('p', detail, { class: 'help', text: 'Showing the first 200 rows. The download includes all rows.' });
+        readingSchedule(detail, result, values);
       }
       if (result.preview) {
         element('pre', detail, { class: 'preview', text: result.preview.slice(0, 6000), tabindex: '0', 'aria-label': 'Output preview' });
