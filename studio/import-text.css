@@ -1,0 +1,28 @@
+.ds-regular .field .file-label { min-height: 44px; overflow-wrap: anywhere; }
+.text-import {
+  min-width: 0;
+  margin-top: .65rem;
+  padding: clamp(.75rem, 2vw, 1rem);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  overflow-wrap: anywhere;
+}
+.import-name { color: var(--accent); }
+.import-stats { margin: .15rem 0 .6rem; color: var(--muted); font-size: .9rem; }
+.import-preview {
+  background: var(--paper);
+  border-radius: .4rem;
+  max-height: 9rem;
+  overflow: auto;
+  padding: .75rem;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: .9rem/1.55 var(--ds-type);
+}
+.import-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.import-actions button { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 540px) { .import-actions button { flex: 1 1 100%; } }
+@media print { .text-import, .import-actions { display: none; } }
