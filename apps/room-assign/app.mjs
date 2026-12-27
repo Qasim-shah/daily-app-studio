@@ -8,7 +8,7 @@ function list(input,label) {
     return {name,size,tags:new Set(tags.split('|').map(s=>s.trim().toLowerCase()).filter(Boolean))};
   });
 }
-export function solve({rooms,sessions}) {
+export function solve({rooms,sessions,report}) {
   const spaces=list(rooms,'Room list').sort((a,b)=>a.size-b.size);
   const groups=list(sessions,'Sessions');
   if (spaces.length>50||groups.length>80) throw new Error('Use up to 50 rooms and 80 sessions.');
@@ -32,7 +32,31 @@ export function solve({rooms,sessions}) {
     const room=match.get(index);
     return [group.name,group.size,room?.name||'',room?.size||'',room?'Assigned':eligible[index].length?'Room contention':'No room meets requirements'];
   });
-  return {summary:groups.length+' sessions · '+match.size+' assigned',note:'Each room can host one session in this assignment.',
+  const noFit = eligible.filter(rooms => !rooms.length).length;
+  const plan = {
+    facts: [['Assigned', match.size], ['No suitable room', noFit], ['Competing for rooms', groups.length - match.size - noFit]],
+    advice: 'Use the room comparison to check missing equipment, extra seats needed and which session already holds each room.'
+  };
+  if (report === 'detail') {
+    const comparison = [];
+    for (const [index, group] of groups.entries()) {
+      for (const room of spaces) {
+        const gap = Math.max(0, group.size - room.size);
+        const missing = [...group.tags].filter(tag => !room.tags.has(tag));
+        const occupant = bookings.get(room);
+        const status = match.get(index) === room ? 'Assigned' : gap || missing.length ? 'Not suitable'
+          : occupant === undefined ? 'Available' : 'In use';
+        comparison.push([group.name, room.name, gap, missing.join(', ') || '—',
+          occupant === undefined ? '—' : groups[occupant].name, status]);
+      }
+    }
+    return {
+      plan, summary: comparison.length + (comparison.length === 1 ? ' room and session combination' : ' room and session combinations'),
+      note: 'Search a session name to compare its options. Availability reflects the current assignment.',
+      columns: ['Session','Room','Seats short','Missing equipment','Booked by','Status'], rows: comparison
+    };
+  }
+  return {plan, summary:groups.length+' sessions · '+match.size+' assigned',note:'Each room can host one session in this assignment.',
     columns:['Session','Attendees','Room','Seats','Status'],rows};
 }
 
@@ -56,7 +80,9 @@ export const app = { ...{
       "kind": "area",
       "file": ".csv,.txt",
       "help": "One session, attendee count, and optional required tags per line."
-    }
+    },
+    { id: 'report', label: 'Report', wide: true, initial: 'standard',
+      options: [['standard', 'Assignments'], ['detail', 'Room comparison']] }
   ],
   "sample": {
     "rooms": "Atrium,18,screen\nStudio,25,screen|audio\nLab,12,screen",

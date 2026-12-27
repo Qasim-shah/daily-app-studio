@@ -16,11 +16,15 @@ function instant(raw) {
   if (!value) throw new Error('Enter ticket timestamps as YYYY-MM-DD HH:mm.');
   return date(value[1])+clock(value[2])*60000;
 }
-export function solve({tickets,open,close,closed}) {
+export function solve({tickets,open,close,closed,target = '60',report}) {
   const start=clock(open),end=clock(close,true);
   if (end<=start) throw new Error('The service closes after it opens.');
   const holidays=new Set(closed.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).map(date));
+  const limit = Number(target);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 10080) throw new Error('Set a reply target between 1 and 10,080 staffed minutes.');
   let total=0;
+  const detail = [];
+  let late = 0;
   const source=csvRows(tickets);
   if (source.length>500) throw new Error('Use up to 500 ticket rows.');
   const rows=source.map(([id,arrival,reply,...other])=>{
@@ -34,9 +38,23 @@ export function solve({tickets,open,close,closed}) {
       minutes+=overlap/60000;
     }
     total+=minutes;
+    if (minutes > limit) late++;
+    const elapsed = (to - from) / 60000;
+    detail.push([id.trim(), elapsed, elapsed - minutes, minutes, Math.max(0, minutes - limit),
+      minutes > limit ? 'Late' : 'Within target']);
     return [id.trim(),minutes,Math.floor(minutes/60)+' h '+minutes%60+' min'];
   });
-  return {summary:rows.length+' tickets · '+total+' staffed minutes',
+  const plan = {
+    facts: [['Within target', rows.length - late], ['Late replies', late], ['Target (min)', limit]],
+    gauge: [(rows.length - late) + ' of ' + rows.length + ' replies within target', rows.length - late, rows.length],
+    advice: 'The target uses staffed minutes only. Open the reply audit to compare clock time, time outside service hours and minutes over target.'
+  };
+  if (report === 'detail') return {
+    summary: 'Replies over target · ' + late + ' of ' + rows.length,
+    plan, note: 'All durations are in minutes on a single local clock. Equal to target counts as on time. No daylight saving adjustment is applied.',
+    columns: ['Ticket','Clock time','Outside hours','Staffed','Over target','Result'], rows: detail
+  };
+  return {plan, summary:rows.length+' tickets · '+total+' staffed minutes',
     note:'Enter timestamps using the service desk’s local clock and use one daily schedule for the report.',
     columns:['Ticket','Staffed minutes','Staffed time'],rows};
 }
@@ -71,7 +89,10 @@ export const app = { ...{
       "kind": "area",
       "file": ".txt",
       "help": "One YYYY-MM-DD date per line. Optional."
-    }
+    },
+    {id:'target',label:'Reply target (staffed minutes)',initial:'60'},
+    { id: 'report', label: 'Report', wide: true, initial: 'standard',
+      options: [['standard', 'Service hours'], ['detail', 'Reply audit']] }
   ],
   "sample": {
     "tickets": "T-4,2026-12-04 16:30,2026-12-07 09:30\nT-5,2026-12-07 07:00,2026-12-07 09:15",
