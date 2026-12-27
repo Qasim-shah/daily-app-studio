@@ -16,3 +16,14 @@
 .results .data-navigation .data-subset { background:var(--accent); color:white; }
 .results pre.preview { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media print { .data-navigation, .data-controls { display:none; } }
+.results .data-controls :disabled { color: var(--muted); background: var(--paper); opacity: .8; }
+.results .data-help { line-height: 1.55; margin-block: .5rem; }
+.results .data-controls select { max-width: 100%; text-overflow: ellipsis; }
+.results .data-status { overflow-wrap: anywhere; }
+.results [aria-sort="ascending"]::after { content: ' ↑'; }
+.results [aria-sort="descending"]::after { content: ' ↓'; }
+@media (max-width: 480px) {
+  .results .data-navigation button { flex-basis: 100%; }
+  .results .data-controls { grid-template-columns: minmax(0,1fr); }
+}
+@media print { .results .data-help { display: none; } }

@@ -41,3 +41,18 @@
 .sheet-entry .card-answer { background:white; padding:.75rem; border-inline-start:3px solid var(--accent); }
 @container (max-width: 27rem) { .sheet-week {grid-template-columns:repeat(4,minmax(0,1fr));} }
 @media print { .sheet-list {max-height:none;overflow:visible} .sheet-filters,.sheet .actions {display:none} }
+.sheet-shortcuts { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0; }
+.sheet-shortcuts button, .sheet-advance {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sheet-shortcuts button { border-radius: 1.5rem; padding: .45rem .8rem; font-size: .92rem; }
+.sheet-shortcuts [aria-pressed=true] { background: var(--accent); color: white; }
+.sheet-advance { margin-bottom: .7rem; }
+@container (max-width: 27rem) {
+  .sheet-shortcuts button { flex: 1 1 auto; }
+  .sheet-advance { width: 100%; }
+}
+@media print { .sheet-shortcuts, .sheet-advance { display: none; } }

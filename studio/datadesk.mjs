@@ -7,20 +7,36 @@ function grid(parent, {columns, rows}, slug, csv) {
   const field = element('select', element('label', toolbar, {text:'Look in'}));
   element('option',field,{value:'', text:'All columns'});
   columns.forEach((text,i) => element('option',field,{value:i,text:text || 'Column '+(i+1)}));
+  const mode = element('select',element('label',toolbar,{text:'Match rule'}));
+  for (const [value,text] of [['contains','Contains'],['exact','Equals'],['exclude','Does not contain'],['empty','Is blank']]) {
+    element('option',mode,{value,text});
+  }
+  const sort = element('select',element('label',toolbar,{text:'Sort by'}));
+  element('option',sort,{value:'',text:'Original order'});
+  columns.forEach((text,i)=>element('option',sort,{value:i,text:text || 'Column '+(i+1)}));
+  const direction = element('select',element('label',toolbar,{text:'Direction'}));
+  element('option',direction,{value:'asc',text:'Ascending'});
+  element('option',direction,{value:'desc',text:'Descending'});
+  direction.disabled = true;
+  const help = element('p',parent,{class:'help data-help',text:'Matching ignores case. Blank finds empty cells in the chosen column or any column. View CSV includes all matching pages in the order shown. The full download keeps its original order.'});
+  help.id = 'data-help';
+  mode.setAttribute('aria-describedby',help.id);
   const actions = element('div',parent,{class:'data-navigation'});
   function button(text, handler) {
     const button = element('button',actions,{type:'button',class:'secondary',text});
     button.addEventListener('click',handler);
     return button;
   }
-  const clear = button('Reset filter',()=>{
+  const clear = button('Reset view',()=>{
     search.value='';
-    field.value='';
+    field.value=sort.value='';
+    mode.value='contains';
+    direction.value='asc';
     filter();
     search.focus();
   });
-  const subset = button('Export matches as CSV',()=>{
-    if (search.value.trim() && matches.length) {
+  const subset = button('Export view as CSV',()=>{
+    if (!subset.disabled && matches.length) {
       save(slug+'-matches.csv',csv([columns,...matches]),'text/csv;charset=utf-8');
     }
   });
@@ -32,24 +48,30 @@ function grid(parent, {columns, rows}, slug, csv) {
   for(const text of columns) element('th',heading,{scope:'col',text});
   const body = element('tbody',table);
   const nav = element('div',parent,{class:'data-navigation'});
-  const previous = button('Previous page',()=>{page--; render();});
-  const next = button('Next page',()=>{page++; render();});
+  const previous = button('Previous page',()=>{page--; render(); scroll.focus();});
+  const next = button('Next page',()=>{page++; render(); scroll.focus();});
   nav.append(previous,next);
   const size = 30;
   let page = 0, matches = rows;
   function render() {
     const start = page*size, end = Math.min(start+size,matches.length);
-    const filtered = Boolean(search.value.trim());
+    const filtered = mode.value==='empty' || Boolean(search.value.trim());
+    const ordered = sort.value!=='';
+    const order = ordered ? ' · '+sort.selectedOptions[0].textContent+' '+direction.selectedOptions[0].textContent.toLowerCase() : '';
+    for(const [index,cell] of Array.from(heading.cells).entries()) {
+      if(ordered && index===Number(sort.value)) cell.setAttribute('aria-sort',direction.value==='asc'?'ascending':'descending');
+      else cell.removeAttribute('aria-sort');
+    }
     scroll.hidden = !matches.length;
-    clear.hidden = !filtered && !field.value;
-    subset.hidden = !filtered || !matches.length;
+    clear.hidden = !filtered && !field.value && !ordered && mode.value==='contains';
+    subset.hidden = (!filtered && !ordered) || !matches.length;
     actions.hidden = clear.hidden && subset.hidden;
     nav.hidden = matches.length<=size;
     previous.disabled = page===0;
     next.disabled = end>=matches.length;
     status.textContent = matches.length
-      ? 'Rows '+(start+1)+'–'+end+' of '+matches.length+(filtered?' matches · '+rows.length+' total':'')
-      : 'No matches. Change the search or reset the filter.';
+      ? 'Rows '+(start+1)+'–'+end+' of '+matches.length+(filtered?' matches · '+rows.length+' total':'')+order
+      : 'No matches. Change the search or reset the view.';
     const fragment = document.createDocumentFragment();
     for(const row of matches.slice(start,end)){
       const line = element('tr',fragment);
@@ -59,15 +81,43 @@ function grid(parent, {columns, rows}, slug, csv) {
     labelRecords(table);
     scroll.scrollTop = 0;
   }
+  const collator = new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
   function filter(){
+    const blank = mode.value==='empty';
+    search.disabled = blank;
+    direction.disabled = !sort.value;
+    if (direction.disabled) direction.value='asc';
     const query = search.value.trim().toLocaleLowerCase();
-    const contains = value => String(value??'').toLocaleLowerCase().includes(query);
-    matches = !query ? rows : rows.filter(row=>field.value===''?row.some(contains):contains(row[Number(field.value)]));
+    const test = value => {
+      const text = String(value??'').trim().toLocaleLowerCase();
+      if (blank) return !text;
+      return mode.value==='exact' ? text===query : text.includes(query);
+    };
+    matches = !blank && !query ? rows : rows.filter(row=>{
+      const found = field.value==='' ? row.some(test) : test(row[Number(field.value)]);
+      return mode.value==='exclude' ? !found : found;
+    });
+    if (sort.value!=='') {
+      // Compare decimals numerically only for wholly numeric columns. Keep
+      // large IDs as strings, preserve ties and leave blanks at the end.
+      const index = Number(sort.value);
+      const value = row => String(row[index]??'').trim();
+      const numeric = matches.every(row=>{
+        const text = value(row);
+        return !text || (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) && text.replace(/\D/g,'').length<=15);
+      });
+      const sign = direction.value==='asc' ? 1 : -1;
+      matches = matches.slice().sort((a,b)=>{
+        const x = value(a), y = value(b);
+        if (!x || !y) return Number(!x)-Number(!y);
+        return sign * (numeric ? Number(x)-Number(y) : collator.compare(x,y));
+      });
+    }
     page=0;
     render();
   }
   search.addEventListener('input',filter);
-  field.addEventListener('change',filter);
+  for (const control of [field,mode,sort,direction]) control.addEventListener('change',filter);
   render();
 }
 

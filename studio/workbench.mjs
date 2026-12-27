@@ -183,6 +183,24 @@ function controls(panel, label, choices) {
   return {search,select};
 }
 
+// Filter shortcuts always retain the active text search.
+function shortcuts(panel, select, refresh) {
+  const group=element('div',panel,{class:'sheet-shortcuts',role:'group','aria-label':'Quick filters'});
+  const choices=Array.from(select.options,option=>{
+    const control=button(group,option.textContent,()=>{
+      select.value=option.value;
+      refresh();
+    });
+    return {option,control};
+  });
+  return counts=>{
+    choices.forEach(({option,control},i)=>{
+      control.textContent=option.textContent+' · '+counts[i];
+      control.setAttribute('aria-pressed',String(option.value===select.value));
+    });
+  };
+}
+
 function sheet(root,config,slug,download) {
   const {records,key,days}=config;
   const stock=slug==='stock-counter', week=slug==='habit-week';
@@ -197,6 +215,16 @@ function sheet(root,config,slug,download) {
   const {search,select}=controls(panel,week?'Find a habit':stock?'Find SKU or item':'Find ID or name',[
     ['all','All entries'],['open',week?'Below goal':stock?'Uncounted':'Not arrived'],
     ['done',week?'Goal met':stock?'Counted':'Arrived'],...(stock?[['diff','Differences only']]:[])]);
+  const totals=shortcuts(panel,select,update);
+  const advance=button(panel,stock?'Next uncounted item':week?'Next habit below goal':'Next waiting guest',()=>{
+    const open=entries.map(({item},i)=>!item.hidden&&item.dataset.done==='false'?i:-1).filter(i=>i>=0);
+    if(!open.length)return;
+    cursor=open.find(i=>i>cursor)??open[0];
+    const item=entries[cursor].item;
+    (item.querySelector('input:not(:checked)')||item.querySelector('input')).focus();
+  });
+  advance.classList.add('sheet-advance');
+  let cursor=-1;
   const shown=element('p',panel,{class:'help',role:'status'});
   const list=element('div',panel,{class:'sheet-list'});
   const entries=[];
@@ -219,11 +247,17 @@ function sheet(root,config,slug,download) {
       state[i]=value;
       store.persist();
     }
+    const focused=entries[i].item.contains(document.activeElement);
     entries[i].apply();
     update();
+    if(focused && entries[i].item.hidden) {
+      const next=entries.find(({item},j)=>j>i&&!item.hidden)||entries.find(({item})=>!item.hidden);
+      (next?.item.querySelector('input')||select).focus();
+    }
   }
   for(const [i,[id,name,target]] of records.entries()) {
     const item=element('div',list,{class:'sheet-entry'});
+    item.addEventListener('focusin',()=>{cursor=i;});
     const meta=element('div',item,{class:'sheet-meta'});
     element('strong',meta,{text:name});
     if(!week)element('span',meta,{text:stock?id+' · Expected '+target:id});
@@ -280,19 +314,21 @@ function sheet(root,config,slug,download) {
   const filtered=button(actions,'Export visible rows',()=>download(slug+'-filtered',[header,...records.map(row).filter((_,i)=>!entries[i].item.hidden)]));
   function update() {
     const query=search.value.trim().toLocaleLowerCase();
-    let done=0,differences=0,visible=0;
+    let done=0,differences=0,visible=0,found=0,finished=0,open=0;
     entries.forEach(({item,query:text},i)=>{
       const complete=stock?state[i]!==null:week?state[i].filter(Boolean).length>=records[i][2]:state[i][0];
       const diff=stock&&complete&&state[i]!==records[i][2];
       if(complete)done++;
-      if(diff)differences++;
+      if(text.includes(query)){found++;if(complete)finished++;if(diff)differences++;}
       item.dataset.done=String(complete);
       const matches=select.value==='all'||(select.value==='diff'?diff:select.value==='done'?complete:!complete);
       item.hidden=!invalid.has(i)&&(!text.includes(query)||!matches);
-      if(!item.hidden)visible++;
+      if(!item.hidden){visible++;if(!complete)open++;}
     });
+    totals([found,found-finished,finished,differences]);
+    advance.disabled=!open||invalid.size>0;
     meter.value=done;
-    summary.textContent=done+' of '+records.length+(stock?' counted · '+differences+' with differences':week?' weekly goals met':' checked in');
+    summary.textContent=done+' of '+records.length+(stock?' counted · '+state.filter((v,i)=>v!==null&&v!==records[i][2]).length+' with differences':week?' weekly goals met':' checked in');
     shown.textContent=invalid.size?'Fix invalid counts before exporting.':visible?'Showing '+visible+' of '+records.length:'No entries match these filters.';
     undo.disabled=!history.length||invalid.size>0;
     full.disabled=invalid.size>0;
@@ -312,6 +348,16 @@ function decisions(root,{records,key,imported},slug,download) {
   const store=localList(panel,key,records.map(r=>r[2]),v=>options.includes(v),imported);
   const values=store.state, history=[];
   const {search,select}=controls(panel,'Find ID or title',[['','All decisions'],...options.map(value=>[value,value])]);
+  const totals=shortcuts(panel,select,()=>render());
+  const jump=button(panel,'Next pending item',()=>{
+    const pending=matching.filter(i=>values[i]==='Pending');
+    if(!pending.length)return;
+    index=pending.find(i=>i>index)??pending[0];
+    select.value='Pending';
+    render(true);
+  });
+  jump.classList.add('sheet-advance');
+  let matching=[];
   const card=element('div',panel,{class:'sheet-entry'});
   const title=element('h3',card,{tabindex:'-1'});
   const status=element('p',card,{role:'status'});
@@ -348,8 +394,11 @@ function decisions(root,{records,key,imported},slug,download) {
   const subset=button(actions,'Export visible rows',()=>download(slug+'-filtered',[header,...visible.map(i=>row(records[i],i))]));
   function render(focus=false) {
     const query=search.value.trim().toLocaleLowerCase();
-    visible=records.map((_,i)=>i).filter(i=>(!select.value||values[i]===select.value)&&
-      (records[i][0]+' '+records[i][1]).toLocaleLowerCase().includes(query));
+    matching=records.map((_,i)=>i).filter(i=>(records[i][0]+' '+records[i][1]).toLocaleLowerCase().includes(query));
+    visible=matching.filter(i=>!select.value||values[i]===select.value);
+    const counts=options.map(value=>matching.filter(i=>values[i]===value).length);
+    totals([matching.length,...counts]);
+    jump.disabled=!counts[0];
     if(!visible.includes(index))index=visible[0]??-1;
     meter.value=values.filter(v=>v!=='Pending').length;
     summary.textContent=meter.value+' of '+records.length+' reviewed · '+visible.length+' visible';
@@ -377,9 +426,28 @@ function practice(root,cards,slug,download) {
   const answer=element('p',card,{tabindex:'-1',class:'card-answer'});
   const actions=element('div',panel,{class:'actions'});
   const all=cards.map((_,i)=>i);
+  const direction=element('div',panel,{class:'sheet-shortcuts',role:'group','aria-label':'Practice options'});
+  card.before(direction);
+  let reverse=false;
+  const flip=button(direction,'Answer first',()=>{
+    remember();
+    reverse=!reverse;
+    draw();
+  });
+  const shuffle=button(direction,'Shuffle remaining',()=>{
+    if(queue.length<2)return;
+    remember();
+    const current=queue[0];
+    for(let i=queue.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [queue[i],queue[j]]=[queue[j],queue[i]];
+    }
+    if(queue[0]===current)queue.push(queue.shift());
+    draw();
+  });
   let queue=all.slice(), missed=new Set(), history=[], attempts=0, total=cards.length;
   function remember(){
-    history.push({queue:queue.slice(),missed:new Set(missed),attempts,total});
+    history.push({queue:queue.slice(),missed:new Set(missed),attempts,total,reverse});
     if(history.length>100) history.shift();
   }
   const reveal=button(actions,'Reveal answer',()=>{
@@ -398,7 +466,7 @@ function practice(root,cards,slug,download) {
   const known=button(actions,'Mark known',()=>{remember();queue.shift();attempts++;draw();},'primary');
   const undo=button(actions,'Undo last change',()=>{
     if(!history.length)return;
-    ({queue,missed,attempts,total}=history.pop());
+    ({queue,missed,attempts,total,reverse}=history.pop());
     draw();
   });
   const retry=button(actions,'Retry missed cards',()=>{
@@ -421,8 +489,12 @@ function practice(root,cards,slug,download) {
     meter.max=total;
     meter.value=total-queue.length;
     summary.textContent=meter.value+' of '+total+' marked known · '+attempts+' attempts · '+missed.size+' missed';
-    question.textContent=cards[queue[0]]?.[0]??'Session complete';
-    answer.textContent=cards[queue[0]]?.[1]??'';
+    direction.hidden=!queue.length;
+    flip.setAttribute('aria-pressed',String(reverse));
+    shuffle.disabled=queue.length<2;
+    reveal.textContent=reverse?'Reveal prompt':'Reveal answer';
+    question.textContent=cards[queue[0]]?.[reverse?1:0]??'Session complete';
+    answer.textContent=cards[queue[0]]?.[reverse?0:1]??'';
     again.hidden=known.hidden=answer.hidden=true;
     reveal.hidden=!queue.length;
     undo.disabled=!history.length;
