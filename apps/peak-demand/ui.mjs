@@ -5,6 +5,7 @@ const $=s=>document.querySelector(s);
 const loadState=document.createElement('p');loadState.id='load-state';loadState.setAttribute('role','status');
 const fields=$('#fields'), out=$('#out'), save=$('#save');
 let report=null, ticket=0, loading=false;
+let closePreview=()=>{};
 function create(tag,text,cls) {
   const el=document.createElement(tag);
   if(text!=null) el.textContent=text;
@@ -25,6 +26,7 @@ function message(title,note,label='Check input',bad=true){
   $('#grid').replaceChildren();
 }
 function dirty(){
+  closePreview();
   loadState.textContent='';
   ticket++;
   loading=false;
@@ -38,7 +40,7 @@ function fill(example){
   if($('#readings-file')) $('#readings-file').value='';
 }
 function run(){
-  if(loading) return;
+  if(loading){ loadState.textContent='Finish or cancel the preview before comparing windows.'; return; }
   try{
     const input=read(), r=spec.run(input);
     message(r.title,r.detail,'Result  /  '+spec.category,false);
@@ -93,15 +95,80 @@ if(spec.file){
   const label=create('label','Load a local CSV instead'),upload=create('input');
   upload.id='readings-file';label.htmlFor='readings-file';upload.type='file';upload.accept='.csv,.txt';
   fields.append(label,upload,loadState);
-  upload.addEventListener('change',async()=>{
+  const input=document.getElementById(spec.file);
+  const panel=create('section',null,'meter-review session-extra');
+  panel.setAttribute('aria-label','Review imported day');
+  const summary=create('p'), use=create('button','Use these readings','meter-use');
+  const cancel=create('button','Cancel','meter-cancel');
+  const undo=create('button','Undo reading import','meter-undo');
+  for(const b of [use,cancel,undo]) b.type='button';
+  panel.append(summary,use,cancel);
+  fields.append(panel,undo);
+  let previous, pending;
+  closePreview=()=>{
+    ticket++;
+    pending=undefined;
+    panel.hidden=true;
+    summary.textContent='';
+    loading=false;
+    undo.hidden=previous===undefined;
+  };
+  closePreview();
+  window.addEventListener('pagehide',()=>{ previous=undefined; closePreview(); loadState.textContent=''; });
+  input.addEventListener('input',()=>{ previous=undefined; });
+  for (const id of ['sample','clear']) $('#'+id).addEventListener('click',()=>{previous=undefined;closePreview()},true);
+  function replace(text) {
+    input.value=text;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.focus();
+    input.setSelectionRange(0,0);
+  }
+  use.onclick=()=>{
+    if(!pending || pending.before!==input.value){closePreview();return;}
+    const old=input.value;
+    const next=pending.text;
+    replace(next);
+    if(old!==next){previous=old;undo.hidden=false;}
+    loadState.textContent='Day imported. Compare windows to refresh the report.';
+  };
+  undo.onclick=()=>{
+    if(previous===undefined) return;
+    replace(previous);
+    loadState.textContent='Previous readings restored.';
+  };
+  cancel.onclick=()=>{
+    closePreview();
+    loadState.textContent='Import canceled. Current readings kept.';
+    upload.focus();
+  };
+  upload.addEventListener('input',event=>event.stopPropagation());
+  upload.addEventListener('change',async event=>{
+    event.stopPropagation();
     const file=upload.files[0];if(!file)return;
-    dirty();const pending=ticket;loading=true;
+    upload.value='';
+    closePreview();
+    const version=ticket,before=input.value;
+    loading=true;
+    undo.hidden=true;
+    loadState.textContent='Checking intervals…';
     try{
       insist(file.size<=300000,'Choose a CSV smaller than 300 KB.');
-      const contents=await file.text();if(ticket!==pending)return;
-      document.getElementById(spec.file).value=contents;
-      loading=false;loadState.textContent='Loaded '+file.name+'.';$('.primary').focus();
-    }catch(err){if(ticket===pending){loading=false;message('File unavailable',err.message)}}
+      const bytes=await file.arrayBuffer();
+      if(version!==ticket)return;
+      let text;
+      try { text=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/\r\n?/g,'\n'); }
+      catch { throw new Error('Save the CSV as UTF-8 and try again.'); }
+      const day=spec.run({readings:text});
+      pending={text,before};
+      summary.textContent=file.name+' · 288 intervals · '+day.title+'. '+day.detail;
+      panel.hidden=false;
+      loadState.textContent='Valid day. Current readings are unchanged.';
+      if(document.activeElement===upload) use.focus();
+    } catch(err) {
+      if(version!==ticket)return;
+      closePreview();
+      loadState.textContent=err.message+' Current readings kept.';
+    }
   });
 }
 fields.addEventListener('input',dirty);

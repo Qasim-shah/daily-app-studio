@@ -46,10 +46,25 @@ function run(){
     for(const name of r.columns){
       const th=create('th',name);th.scope='col';head.append(th);
     }
+    const starts = [0];
+    for (const match of input.urls.matchAll(/\n/g)) starts.push(match.index+1);
     for(const [i,row] of r.rows.entries()){
       const tr=body.insertRow();
       if(r.warnings?.includes(i)) tr.className='warn';
       for(const x of row) tr.append(create('td',x));
+      if (tr.classList.contains('warn')) {
+        const line = row[0];
+        const go = create('button','Find line '+line);
+        go.type = 'button';
+        go.onclick = () => {
+          const urls = $('#urls');
+          if (urls.value !== input.urls) { dirty(); return; }
+          const end = starts[line] === undefined ? urls.value.length : starts[line]-1;
+          urls.focus();
+          urls.setSelectionRange(starts[line-1],end);
+        };
+        tr.lastElementChild.replaceChildren(go);
+      }
     }
     table.setAttribute('aria-label','Results');$('#grid').append(table);
     labelRecords(table);

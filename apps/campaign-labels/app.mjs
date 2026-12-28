@@ -28,10 +28,12 @@ const spec={
        return known.has(label)?'exact':folded.has(label.toLowerCase())?'inspect case':'unknown combination';
      }catch{return 'invalid URL'}
    }
+   // Keep the physical line numbers even when pasted lists contain gaps.
+   const sourceLines = v.urls.split(/\r?\n/).flatMap((text,i)=>text.trim()?[i+1]:[]);
    const verdicts=lines(v.urls).map(check),issues=verdicts.flatMap((x,i)=>x!=='exact'?[i]:[]);
    return {title:issues.length?issues.length+' to review':'All labels match',
     detail:(verdicts.length-issues.length)+' of '+verdicts.length+' links match approved values exactly. No links were requested or modified.',
-    columns:['Link','Finding','Action'],rows:verdicts.map((x,i)=>[i+1,x,x==='exact'?'Pass':'Review']),
+    columns:['Line','Finding','Action'],rows:verdicts.map((x,i)=>[sourceLines[i],x,x==='exact'?'Pass':'Review']),
     warnings:issues,data:{findings:verdicts.reduce((t,x)=>{t[x]=(t[x]||0)+1;return t},{}),checked:verdicts.length,review:issues.length}};
  }
 };
