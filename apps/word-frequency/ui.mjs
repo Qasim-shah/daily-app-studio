@@ -1,3 +1,4 @@
+import { trackResult } from '../../studio/current-result.mjs';
 import { importText } from '../../studio/import-text.mjs';
 import { labelRecords, showPlan } from '../../studio/study.mjs';
 import { review } from '../../studio/writing.mjs';
@@ -415,6 +416,7 @@ export function mount({ title, description, action, fields, sample, solve, slug 
   const resultsTitle = element('h2', output, { id: 'results-title', text: 'Results', tabindex: '-1' });
   const summary = element('p', output, { id: 'summary', class: 'summary', role: 'status', text: 'Enter your inputs or load the example.' });
   const detail = element('div', output);
+  const remember = trackResult(form, inputs, example, run, summary, detail);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (run.disabled) return;
@@ -508,6 +510,7 @@ export function mount({ title, description, action, fields, sample, solve, slug 
         const download = element('button', detail, { type: 'button', class: 'secondary download', text: 'Download ' + artifact.extension.toUpperCase() });
         download.addEventListener('click', () => save(slug + '.' + artifact.extension, artifact.body, artifact.type));
       }
+      remember(values);
     } catch (error) {
       output.classList.add('error');
       summary.textContent = error.message;
