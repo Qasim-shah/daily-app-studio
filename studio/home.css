@@ -90,3 +90,6 @@
  #ds-steps{grid-template-columns:minmax(0,1fr)}
  #ds-workflow{padding-inline:.75rem}
 }
+
+#ds-retry{border:1px solid currentColor;border-radius:10px;min-height:44px;padding:8px 14px;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer}
+#ds-retry:hover{background:var(--ds-panel,#f2f4f4)}

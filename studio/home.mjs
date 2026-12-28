@@ -91,11 +91,25 @@ const memory=new Map();
 const prefix='daily-studio.check.v1.';
 const activeKey='daily-studio.current-checklist.v1';
 const next=$('#ds-next'), meter=$('#ds-meter'), build=$('#ds-build');
-let local=true;
+const retry=$('#ds-retry');
+const pending=new Map();
+let unavailable=false;
 function checked(key){
- if(local)try{return localStorage.getItem(key)==='1'}catch{local=false}
+ if(!pending.has(key))try{return localStorage.getItem(key)==='1'}catch{unavailable=true}
  return memory.get(key)===true;
 }
+function save(key,value){
+ try{
+  if(value===null)localStorage.removeItem(key);
+  else localStorage.setItem(key,value);
+  pending.delete(key);
+ }catch{pending.set(key,value)}
+}
+retry.onclick=()=>{
+ for(const [key,value] of [...pending])save(key,value);
+ renderSteps();
+ if(retry.hidden)chooser.focus({preventScroll:true});
+};
 function describeProgress(){
  const boxes=Array.from(steps.querySelectorAll('input'));
  const count=boxes.filter(box=>box.checked).length;
@@ -116,9 +130,13 @@ function describeProgress(){
   next.replaceChildren();
  }
  const help=chooser.value==='pins'?'Star tools in the library to add them here. Check marks are separate from the templates. ':'';
- $('#ds-retention').textContent=help+(local?'Checks stay in this browser.':'Checks last on this page only.')+' Tools open in a new tab.';
+ retry.hidden=!unavailable&&!pending.size;
+ const notice=pending.size?'Unsaved changes stay on this page only. Retry before closing.':
+  unavailable?'Some saved checks could not be read. Retry to reload them.':'Checks stay in this browser.';
+ $('#ds-retention').textContent=help+notice+' Tools open in a new tab.';
 }
 function renderSteps(){
+ unavailable=false;
  const personal=chooser.value==='pins';
  const selected=personal ? data.filter(a=>pinned(a.slug)).map(a=>[a.slug,a.topic]) : workflows[Number(chooser.value)]?.[1];
  if(!selected)return;
@@ -138,10 +156,7 @@ function renderSteps(){
   memory.set(key,check.checked);
   check.addEventListener('change',()=>{
    memory.set(key,check.checked);
-   if(local)try{
-    if(check.checked)localStorage.setItem(key,'1');
-    else localStorage.removeItem(key);
-   }catch{local=false}
+   save(key,check.checked?'1':null);
    describeProgress();
   });
   link.href='./apps/'+slug+'/';
@@ -165,9 +180,9 @@ checklist.hidden=false;
 try{
  const saved=localStorage.getItem(activeKey);
  if(Array.from(chooser.options).some(o=>o.value===saved))chooser.value=saved;
-}catch{local=false}
+}catch{unavailable=true}
 chooser.addEventListener('change',()=>{
- try{localStorage.setItem(activeKey,chooser.value)}catch{local=false}
+ save(activeKey,chooser.value);
  renderSteps();
 });
 build.onclick=()=>{
@@ -181,6 +196,6 @@ document.addEventListener('studio-pins',()=>{
  if(checklist.open&&chooser.value==='pins')renderSteps();
 });
 window.addEventListener('storage',event=>{
- if(local&&checklist.open&&(!event.key||event.key.startsWith(prefix)))renderSteps();
+ if(checklist.open&&(!event.key||event.key.startsWith(prefix)))renderSteps();
 });
 window.addEventListener('pageshow',event=>{if(event.persisted&&checklist.open)renderSteps()});
