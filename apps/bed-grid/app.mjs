@@ -6,12 +6,17 @@ export function solve(input) {
   const plants=Math.floor(x/between+1e-10)+1,rows=Math.floor(y/lane+1e-10)+1;
   if (!Number.isInteger(plants)||!Number.isInteger(rows)||plants*rows>1000) throw new Error('Use up to 1,000 positions.');
   const startX=(length-(plants-1)*between)/2,startY=(width-(rows-1)*lane)/2;
-  const short=value=>Number(value.toFixed(2));
+  const short=value=>Number(value.toPrecision(13));
   const grid=[];
   for (let row=0;row<rows;row++) for (let col=0;col<plants;col++) grid.push([row+1,col+1,short(startX+col*between),short(startY+row*lane)]);
+  if (new Set(grid.map(row => row[2] + ',' + row[3])).size !== grid.length) {
+    throw new Error('These spacings are too small for distinct coordinates. Increase the spacing.');
+  }
   const diagram=rows<=24&&plants<=32?Array.from({length:rows},()=>Array.from({length:plants},()=> '●').join('  ')).join('\n'):'';
-  return {summary:grid.length+' positions · '+rows+' rows × '+plants+' plants',
-    note:'Positions are centered in the bed. Coordinates are measured from one corner.',
+  const count = (n, name) => n+' '+name+(n===1?'':'s');
+  return {summary:count(grid.length,'position')+' · '+count(rows,'row')+' × '+count(plants,'plant'),
+    note:'Measure from one corner. Start ' + short(startX) + ' cm along the length and ' + short(startY) +
+      ' cm across. Repeat every ' + between + ' cm, with ' + lane + ' cm between rows.',
     columns:['Row','Position','Along length (cm)','Along width (cm)'],rows:grid,preview:diagram};
 }
 

@@ -2,17 +2,26 @@ export function solve({files,fileLimit,totalLimit}) {
   const cap=Math.floor(Number(fileLimit)*1024),total=Math.floor(Number(totalLimit)*1024);
   if (!files.length||files.length>300) throw new Error('Choose 1 to 300 files.');
   if (![cap,total].every(value=>Number.isSafeInteger(value)&&value>0)) throw new Error('Enter positive limits in KiB.');
-  let bytes=0,over=0;
+  let bytes=0,over=0,perFileExcess=0;
+  const exact = n => n.toLocaleString('en-US') + (n === 1 ? ' byte' : ' bytes');
   const sorted=files.slice().sort((a,b)=>b.size-a.size);
   const rows=sorted.map(file=>{
     bytes+=file.size;
     const large=file.size>cap;
-    if (large) over++;
-    return [file.name,file.size,(file.size/1024).toFixed(2),large?'Exceeds limit':'Within limit'];
+    if (large) {
+      over++;
+      perFileExcess += file.size-cap;
+    }
+    return [file.name,file.size,(file.size/1024).toFixed(2),large?'Exceeds limit':'Within limit',Math.max(0,file.size-cap)];
   });
   const left=total-bytes;
-  const note=(bytes/1024).toFixed(2)+' KiB in total · '+(Math.abs(left)/1024).toFixed(2)+' KiB '+(left<0?'over budget':'remaining')+'. Sizes are the local file bytes.';
-  return {summary:files.length+' assets · '+over+' over per-file limit',note,columns:['Asset','Bytes','KiB','Status'],rows};
+  const reduce = Math.max(perFileExcess, -left);
+  const note = exact(bytes) + ' total · ' + exact(Math.abs(left)) + (left < 0 ? ' over budget.' : ' remaining.') +
+    (reduce ? ' Cut at least ' + exact(reduce) + ' overall' + (over ? ', including the excess on each flagged file.' : '.') : ' Both limits are met.');
+  return {
+    summary: files.length + (files.length === 1 ? ' asset' : ' assets') + ' · ' + over + ' over per-file limit',
+    note, columns:['Asset','Bytes','KiB','Per-file status','Excess bytes per file'], rows
+  };
 }
 
 export const app = { ...{

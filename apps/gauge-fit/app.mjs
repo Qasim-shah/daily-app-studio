@@ -4,12 +4,32 @@ export function solve(input) {
       [stitches,rows,repeat].some(value=>!Number.isInteger(value)||value<1||value>10000) || !Number.isInteger(edges)||edges<0||edges>10000) {
     throw new Error('Provide positive measurements, whole stitch and row counts, and a nonnegative edge count.');
   }
-  const perWidth=stitches/sampleWidth,perHeight=rows/sampleHeight;
-  const matched=edges+Math.max(1,Math.round((width*perWidth-edges)/repeat))*repeat;
-  const rowCount=Math.max(1,Math.round(height*perHeight));
+  // Compare whole repeats before rounding. Decimal inputs can place an
+  // exact half just below the midpoint when the swatch rate is rounded first.
+  function decimal(value) {
+    const [digits, power] = value.toString().split('e');
+    const places = (digits.split('.')[1] || '').length - Number(power || 0);
+    return [BigInt(digits.replace('.', '')) * 10n ** BigInt(Math.max(0,-places)),
+      10n ** BigInt(Math.max(0,places))];
+  }
+  function fit(target, swatch, count, unit, fixed) {
+    const [t,td]=decimal(target), [s,sd]=decimal(swatch);
+    const rest = t*sd*BigInt(count) - BigInt(fixed)*s*td;
+    const step = s*td*BigInt(unit);
+    const units = rest <= 0n ? 1 : Math.max(1, Number((2n*rest + step)/(2n*step)));
+    return fixed + units*unit;
+  }
+  const matched=fit(width,sampleWidth,stitches,repeat,edges);
+  const rowCount=fit(height,sampleHeight,rows,1,0);
   if (![matched,rowCount].every(Number.isSafeInteger)) throw new Error('Use a swatch and target with practical dimensions.');
-  return {summary:matched+' stitches · '+rowCount+' rows',note:'Use the same unit throughout. The stitch total includes your edge stitches.',
-    columns:['Dimension','Target','Count','Estimated size'],rows:[['Width',width,matched,Number((matched/perWidth).toFixed(2))],['Height',height,rowCount,Number((rowCount/perHeight).toFixed(2))]]};
+  return {summary:matched+' stitches · '+rowCount+' rows',note:'Halfway counts round up. The stitch total includes edge stitches. Differences use your input unit.',
+    columns:['Dimension','Target','Count','Estimated size','Difference'], rows:[
+      ['Width',width,matched,...estimate(matched*sampleWidth/stitches,width)],
+      ['Height',height,rowCount,...estimate(rowCount*sampleHeight/rows,height)]
+    ]};
+  function estimate(actual,target) {
+    return [Number(actual.toPrecision(8)), Number((actual-target).toFixed(6))];
+  }
 }
 
 export const app = { ...{
