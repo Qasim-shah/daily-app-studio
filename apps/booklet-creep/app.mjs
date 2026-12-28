@@ -16,17 +16,20 @@ export async function solve({ pages,spread,gutter,unit,anchor }) {
   const outer=anchor==='outer';
   const measure=unit==='pt'?'pt':'mm';
   const positions=offsets(count/4,amount,anchor);
+  const clean = n => Math.abs(n) <= Number.EPSILON*Math.max(space,amount)*4 ? 0 : n;
+  const show = n => n && Math.abs(n)<0.001 ? String(Number(n.toPrecision(6))) : n.toFixed(3);
+  const remaining = total => clean(space+(outer?-total:total));
   const rows=positions.map(({sheet,total,perPage})=>
-    [sheet,total.toFixed(3),perPage.toFixed(3),total?(outer?'Toward spine':'Away from spine'):'Fixed',
-      (space+(outer?-total:total)).toFixed(3)]);
-  const narrow=positions.filter(({total})=>outer&&space-total<-1e-8).length;
+    [sheet,show(total),show(perPage),total?(outer?'Toward spine':'Away from spine'):'Fixed',
+      show(remaining(total)),remaining(total)<0?'Overlap':remaining(total)===0?'No clearance':'Clear']);
+  const narrow=positions.filter(({total})=>remaining(total)<0).length;
   const maximum=Math.max(...positions.map(position=>position.perPage));
   return {
-    summary:positions.length+(positions.length===1?' sheet · ':' sheets · ')+maximum.toFixed(3)+' '+measure+' maximum per-page shift',
+    summary:positions.length+(positions.length===1?' sheet · ':' sheets · ')+show(maximum)+' '+measure+' maximum per-page shift',
     note:narrow ? narrow+(narrow===1?' spread would':' spreads would')+' overlap at the planned gutter.' :
       'A single spread adjustment is divided evenly between its left and right pages.',
     columns:['Sheet, outer to inner','Spread adjustment ('+measure+')','Per-page shift ('+measure+')',
-      'Page shift direction','Remaining gutter ('+measure+')'],
+      'Page shift direction','Remaining gutter ('+measure+')','Clearance'],
     rows
   };
 }

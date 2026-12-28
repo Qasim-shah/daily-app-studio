@@ -12,12 +12,13 @@ function select(input,total,allowAll) {
   }
   return result;
 }
-export function solve({total,include,exclude}) {
+export function solve({total,include,exclude,subset='all'}) {
   const count=Number(total);
   if (!Number.isInteger(count)||count<1||count>9999||!include.trim()) throw new Error('Enter a page count from 1 to 9,999 and a selection.');
   const included=select(include,count,true);
   for (const n of select(exclude,count,false)) included.delete(n);
-  const pages=[...included].sort((a,b)=>a-b);
+  if (!['all','odd','even'].includes(subset)) throw new Error('Choose all, odd or even pages.');
+  const pages=[...included].filter(n=>subset==='all'||n%2===(subset==='odd'?1:0)).sort((a,b)=>a-b);
   if (!pages.length) throw new Error('No pages remain in the selection.');
   const ranges=[];
   for (const page of pages) {
@@ -27,7 +28,8 @@ export function solve({total,include,exclude}) {
   }
   const rows=ranges.map(([a,b])=>[a===b?String(a):a+'-'+b,b-a+1]);
   const body=rows.map(row=>row[0]).join(',')+'\n';
-  return {summary:pages.length+' pages selected · '+rows.length+' ranges',columns:['Range','Pages'],rows,preview:body,
+  const note = subset==='all'?'Ranges are in document order.':'Only '+subset+' page numbers remain after exclusions.';
+  return {note, summary:pages.length+(pages.length===1?' page selected · ':' pages selected · ')+rows.length+(rows.length===1?' range':' ranges'),columns:['Range','Pages'],rows,preview:body,
     artifact:{extension:'txt',body,type:'text/plain;charset=utf-8'}};
 }
 
@@ -52,11 +54,18 @@ export const app = { ...{
       "id": "exclude",
       "label": "Pages to exclude",
       "help": "Optional. Example 2,5–7"
+    },
+    {
+      "id": "subset",
+      "label": "After exclusions",
+      "initial": "all",
+      "options": [["all","All selected pages"],["odd","Odd pages only"],["even","Even pages only"]]
     }
   ],
   "sample": {
     "total": "12",
     "include": "1-6,9,10,10",
-    "exclude": "3,9"
+    "exclude": "3,9",
+    "subset": "all"
   }
 }, solve };
