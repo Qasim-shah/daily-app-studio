@@ -9,7 +9,7 @@ const labels = {
   'table-access': 'Cell and header issues'
 };
 
-function walkthrough(panel, result) {
+function walkthrough(panel, result, state, exportRows) {
   const count = result.rows.length;
   const section = document.createElement('section');
   section.className = 'audit';
@@ -22,17 +22,25 @@ function walkthrough(panel, result) {
     status.textContent = 'No review rows for this input. Check the rendered page as well.';
     return;
   }
+  status.tabIndex = -1;
+  const meter = document.createElement('progress');
+  meter.setAttribute('aria-label','Findings reviewed');
+  meter.max = count;
+  section.append(meter);
   const facts = document.createElement('dl');
   const controls = document.createElement('div');
   section.append(facts,controls);
-  let index = 0;
-  const reviewed = new Set();
+  let { index, reviewed } = state;
   function button(name, act) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'secondary';
     el.textContent = name;
-    el.onclick = () => { act(); render(); };
+    el.onclick = () => {
+      if (section.hidden || !section.isConnected) return;
+      act();
+      render();
+    };
     controls.append(el);
     return el;
   }
@@ -43,15 +51,34 @@ function walkthrough(panel, result) {
   });
   const next = button('Next',()=>{ index = (index+1)%count; });
   previous.hidden = next.hidden = count === 1;
+  const jump = button('Next unfinished',()=>{
+    for (let offset=1; offset<count; offset++) {
+      const candidate = (index+offset)%count;
+      if (!reviewed.has(candidate)) {
+        index = candidate;
+        break;
+      }
+    }
+    status.focus();
+  });
+  const download = button('Export remaining CSV',()=>{
+    const open = result.rows.filter((_,i)=>!reviewed.has(i));
+    if (open.length) exportRows([result.columns, ...open]);
+  });
+  download.classList.add('audit-export');
   const hint = document.createElement('p');
   hint.className = 'help';
-  hint.textContent = 'Progress lasts until you rerun or leave. Search and exports below use the report independently.';
+  hint.textContent = 'This tab keeps your review when you rerun the same document. Running a different document starts over. The remaining CSV includes all unchecked findings, regardless of table filters.';
   section.append(hint);
   function render() {
     const row = result.rows[index];
     const done = reviewed.has(index);
+    state.index = index;
+    meter.value = reviewed.size;
+    jump.disabled = count-reviewed.size <= (done ? 0 : 1);
+    download.disabled = reviewed.size === count;
     toggle.textContent = done ? 'Undo review' : 'Mark reviewed';
-    status.textContent = 'Item '+(index+1)+' of '+count+' · '+reviewed.size+' reviewed · '+row.at(-1);
+    status.textContent = 'Item '+(index+1)+' of '+count+' · '+reviewed.size+' reviewed · '+(count-reviewed.size)+' remaining · '+row.at(-1);
     facts.replaceChildren();
     result.columns.slice(0,-1).forEach((label,i)=>{
       const term = document.createElement('dt');
@@ -70,15 +97,38 @@ export function mount(app, csv) {
     options:[['standard','Original report'],['actions',labels[app.slug]]],
     help:'Choose the second view for a guided review of the full input.'
   }];
-  let pending;
+  // Reuse only the most recent review, never a row number from a different source.
+  let pending, state;
+  function exportRows(rows) {
+    const link = document.createElement('a');
+    link.download = app.slug+'-remaining.csv';
+    link.href = URL.createObjectURL(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}));
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
   mountReport({...app,fields,solve(values) {
     pending = null;
     const result = app.solve(values);
-    if (values.report === 'actions') pending = result;
+    const source = values.markup ?? values.source;
+    if (state && state.source !== source) state = null;
+    if (values.report === 'actions') {
+      state ??= {source, index:0, reviewed:new Set()};
+      pending = result;
+    }
     return result;
   }},csv);
   const form = document.querySelector('main form');
   const report = form.elements.report;
+  const source = form.elements.markup ?? form.elements.source;
+  function checkSource() {
+    const view = document.querySelector('.results .audit');
+    if (view) view.hidden = report.value !== 'actions' || source.value !== state?.source;
+  }
+  form.addEventListener('input',checkSource);
+  form.addEventListener('change',checkSource);
+  form.querySelector('.actions .secondary').addEventListener('click',checkSource);
   const filter = form.elements.filter || form.elements.show;
   if (filter) {
     const sync = () => { filter.closest('.field').hidden = report.value === 'actions'; };
@@ -88,7 +138,7 @@ export function mount(app, csv) {
   }
   form.addEventListener('submit',()=>{
     const panel = document.querySelector('.results .planning');
-    if (pending && panel) walkthrough(panel,pending);
+    if (pending && panel) walkthrough(panel,pending,state,exportRows);
     pending = null;
   });
 }
