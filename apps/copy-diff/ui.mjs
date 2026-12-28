@@ -1,5 +1,6 @@
 import { importText } from '../../studio/import-text.mjs';
-import { labelRecords, showPlan } from '../../studio/study.mjs';
+import { reportView } from '../../studio/full-report.mjs';
+import { showPlan } from '../../studio/study.mjs';
 import { review } from '../../studio/writing.mjs';
 import { csv } from './common.mjs';
 
@@ -415,6 +416,7 @@ export function mount({ title, description, action, fields, sample, solve, slug 
   const resultsTitle = element('h2', output, { id: 'results-title', text: 'Results', tabindex: '-1' });
   const summary = element('p', output, { id: 'summary', class: 'summary', role: 'status', text: 'Enter your inputs or load the example.' });
   const detail = element('div', output);
+  const showReport = reportView(form, example, inputs, detail, slug, csv, save);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (run.disabled) return;
@@ -484,19 +486,7 @@ export function mount({ title, description, action, fields, sample, solve, slug 
           element('span', item, { text: label + ' ' + color });
         }
       }
-      if (result.columns && result.rows.length) {
-        const scroll = element('div', detail, { class: 'table-scroll', tabindex: '0', role: 'region', 'aria-label': 'Results table' });
-        const table = element('table', scroll, { 'aria-label': 'Results' });
-        const heading = element('tr', element('thead', table));
-        for (const label of result.columns) element('th', heading, { scope: 'col', text: label });
-        const tbody = element('tbody', table);
-        for (const row of result.rows.slice(0, 200)) {
-          const tr = element('tr', tbody);
-          for (const cell of row) element('td', tr, { text: String(cell ?? '') });
-        }
-        labelRecords(table);
-        if (result.rows.length > 200) element('p', detail, { class: 'help', text: 'Showing the first 200 rows. The download includes all rows.' });
-      }
+      showReport(result, values);
       if (result.preview) {
         element('pre', detail, { class: 'preview', text: result.preview.slice(0, 6000), tabindex: '0', 'aria-label': 'Output preview' });
         if (result.preview.length > 6000) element('p', detail, { class: 'help', text: 'The download includes the complete output.' });
