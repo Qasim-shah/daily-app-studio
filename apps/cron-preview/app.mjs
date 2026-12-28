@@ -10,7 +10,7 @@ function picks(raw,min,max,weekday=false) {
   }
   return allowed;
 }
-export function solve({expression,after,runs}) {
+export function solve({expression,after,runs,days='366'}) {
   const parts=expression.trim().split(/\s+/),count=Number(runs);
   const start=Date.parse(after+':00Z');
   if (parts.length!==5||!Number.isInteger(count)||count<1||count>50||!Number.isFinite(start)||
@@ -18,7 +18,9 @@ export function solve({expression,after,runs}) {
   const [minute,hour,dom,month,dow]=[picks(parts[0],0,59),picks(parts[1],0,23),picks(parts[2],1,31),picks(parts[3],1,12),picks(parts[4],0,7,true)];
   const rows=[];
   let previous=start;
-  const day=86_400_000,limit=start+366*day;
+  if (!['366','1461'].includes(days)) throw new Error('Choose a search range.');
+  const day=86_400_000;
+  const limit=Math.min(start+Number(days)*day,Date.parse('9999-12-31T23:59:00Z'));
   for (let t=Math.floor(start/day)*day;t<=limit&&rows.length<count;t+=day) {
     const date=new Date(t);
     const a=dom.has(date.getUTCDate()), b=dow.has(date.getUTCDay());
@@ -31,7 +33,11 @@ export function solve({expression,after,runs}) {
       previous=when;
     }
   }
-  return {summary:rows.length+' upcoming occurrences',note:'Preview looks up to 366 days ahead in UTC. Either day field can match when both are restricted.',
+  const through=new Date(limit).toISOString().slice(0,16).replace('T',' ');
+  const note = (rows.length<count ? 'No further matches through '+through+' UTC. ' : '') +
+    (rows.length<count && days==='366' && limit===start+366*day ? 'Try the four-year search for rare dates. ' : '') +
+    'Either day field can match when both are restricted.';
+  return {summary:rows.length+(rows.length===1?' upcoming occurrence':' upcoming occurrences'),note,
     columns:['Occurrence','Time','Minutes since prior run or start'],rows};
 }
 
@@ -57,11 +63,18 @@ export const app = { ...{
       "label": "Occurrences",
       "kind": "number",
       "initial": "8"
+    },
+    {
+      "id": "days",
+      "label": "Search ahead",
+      "initial": "366",
+      "options": [["366","366 days"],["1461","Four years (1,461 days)"]]
     }
   ],
   "sample": {
     "expression": "30 9 * * 1-5",
     "after": "2026-12-07T08:00",
-    "runs": "3"
+    "runs": "3",
+    "days": "366"
   }
 }, solve };

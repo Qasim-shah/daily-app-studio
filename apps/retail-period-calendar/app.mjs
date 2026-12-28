@@ -2,11 +2,11 @@ const day = 86400000;
 const formats = {454:[4,5,4],445:[4,4,5],544:[5,4,4]};
 const asDate = value => new Date(value).toISOString().slice(0,10);
 
-export function solve({ start, pattern, year, weeks }) {
+export function solve({ start, pattern, year, weeks, find = '' }) {
   const first=Date.parse(start + 'T00:00:00Z');
   if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(start) || !Number.isFinite(first) || asDate(first)!==start ||
       !Object.hasOwn(formats,pattern) || !['52','53'].includes(weeks) || !year.trim() || year.length>80 ||
-      new Date(first+371*day).getUTCFullYear()>9999) {
+      new Date(first+(Number(weeks)*7-1)*day).getUTCFullYear()>9999) {
     throw new Error('Choose a valid start date, a 52- or 53-week year, and a short year label.');
   }
   let time=first, week=1;
@@ -18,9 +18,19 @@ export function solve({ start, pattern, year, weeks }) {
     time=ending;
     week+=length;
   }
+  let lookup = '';
+  if (find) {
+    const date = Date.parse(find+'T00:00:00Z');
+    if (!Number.isFinite(date) || asDate(date)!==find || date<first || date>=time) {
+      throw new Error('Choose a lookup date between '+start+' and '+asDate(time-day)+'.');
+    }
+    const number = Math.floor((date-first)/(7*day))+1;
+    const row = rows.find(record=>record[6]>=number);
+    lookup = find+' falls in quarter '+row[1]+', period '+row[2]+', week '+number+'. ';
+  }
   return {
     summary:'12 retail periods · ' + weeks + ' weeks',
-    note:'Dates are inclusive. A selected 53rd week extends the final period.',
+    note:lookup+'Dates are inclusive. A selected 53rd week extends the final period.',
     columns:['Calendar','Quarter','Period','Start date','End date','First week','Last week','Weeks'],rows
   };
 }
@@ -31,8 +41,9 @@ export const app = {
     {id:'year',label:'Calendar label'},
     {id:'start',label:'First day of week 1',kind:'date'},
     {id:'pattern',label:'Quarter pattern',initial:'454',options:[['454','4-5-4'],['445','4-4-5'],['544','5-4-4']]},
-    {id:'weeks',label:'Weeks in the year',initial:'52',options:[['52','52 weeks'],['53','53 weeks']]}
+    {id:'weeks',label:'Weeks in the year',initial:'52',options:[['52','52 weeks'],['53','53 weeks']]},
+    {id:'find',label:'Find a date in this calendar',kind:'date',help:'Optional. See its quarter, period and fiscal week.'}
   ],
-  sample:{year:'Merchandise plan',start:'2027-01-31',pattern:'454',weeks:'53'},
+  sample:{find:'',year:'Merchandise plan',start:'2027-01-31',pattern:'454',weeks:'53'},
   solve
 };

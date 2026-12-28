@@ -54,7 +54,7 @@ export function solve({ start, time, weeks, source, target, fold }) {
     const date = new Date(wall).toISOString().slice(0, 10);
     const matches = matchingInstants(wall, from);
     if (!matches.length) {
-      rows.push([date, time, '—', '—', '—', 'Source time skipped by a clock change']);
+      rows.push([date, time, '—', '—', '—', 'Source time skipped by a clock change', '—']);
       adjustments++;
       continue;
     }
@@ -75,15 +75,15 @@ export function solve({ start, time, weeks, source, target, fold }) {
     lastTarget = difference;
     rows.push([date, time + ' ' + origin.timeZoneName,
       destination.year + '-' + destination.month + '-' + destination.day,
-      targetClock, destination.timeZoneName, detail]);
+      targetClock, destination.timeZoneName, detail, new Date(instant).toISOString()]);
   }
   return {
     summary: count + (count === 1 ? ' occurrence' : ' occurrences') + ' · ' + shifts +
       (shifts === 1 ? ' change' : ' changes') + ' in the time difference' +
-      (adjustments ? ' · ' + adjustments + ' source clock exceptions' : ''),
+      (adjustments ? ' · ' + adjustments + (adjustments===1?' source clock exception':' source clock exceptions') : ''),
     note: from.resolvedOptions().timeZone + ' → ' + to.resolvedOptions().timeZone +
       '. Times use the time-zone rules available in this browser.',
-    columns: ['Source date', 'Source time', 'Destination date', 'Destination time', 'Destination offset', 'Finding'],
+    columns: ['Source date', 'Source time', 'Destination date', 'Destination time', 'Destination offset', 'Finding', 'Start in UTC'],
     rows
   };
 }

@@ -28,7 +28,7 @@ export function solve({ date, people, duration, view }) {
     let format, display;
     try {
       format = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-      display = new Intl.DateTimeFormat('en-GB', { timeZone, timeZoneName: view === 'slots' ? 'shortOffset' : undefined, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      display = new Intl.DateTimeFormat('en-GB', { timeZone, timeZoneName: 'shortOffset', year: 'numeric', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     } catch {
       throw new Error('Unknown time zone for ' + name + '. Use a name such as America/Detroit.');
     }
@@ -77,7 +77,7 @@ export function solve({ date, people, duration, view }) {
   return {
     plan,
     summary: rows.length ? new Intl.NumberFormat('en', { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(shared / 60) + ' of shared time across ' + rows.length + ' ' + (rows.length === 1 ? 'window' : 'windows') + '.' : 'No shared window fits that meeting length.',
-    note: 'Windows fall within the selected UTC day. Local dates may differ.',
+    note: 'Windows use the selected UTC date. Check both offsets when clocks change. Minutes show elapsed time.',
     columns: ['UTC window', 'Minutes', ...participants.map(person => person.name)], rows
   };
 }

@@ -53,8 +53,10 @@ export function solve({ segments, start, stop, view }) {
     });
     return {
       summary: 'Proposed finish ' + display(cursor) + ' · ' + over + ' minutes saved',
-      plan: {...plan, advice: over ? 'Check the proposed cuts, including breaks. The original durations stay in your inputs.' : 'No cuts needed.'},
-      note:'Cuts are proportional to time above one minute per segment.',
+      plan: {
+        facts: [['Adjusted', (cursor-beginning)+' min'], ['Proposed end',display(cursor)], ['Buffer',(hard-cursor)+' min']],
+        advice: over ? 'Check the proposed cuts, including breaks. The original durations stay in your inputs.' : 'No cuts needed.'},
+      note:'Original end ' + display(next) + '. Cuts are proportional to time above one minute per segment.',
       columns:['Segment','Starts','Ends','Minutes','Cut (min)','Lead'],rows:adjusted
     };
   }

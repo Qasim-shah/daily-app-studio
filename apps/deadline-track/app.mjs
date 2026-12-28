@@ -67,9 +67,12 @@ export function solve({ tasks, deadline, holidays, view }) {
     return [task.id, iso(calendar[task.early]), iso(task.start), slack, slack ? 'Flexible' : 'Critical'];
   });
   const tight = floats.filter(row => row[3] === 0);
+  const shift = latest === end ? '' :
+    'The deadline ' + deadline + ' is ' + (closed.has(end)?'excluded':'on a weekend') +
+    '. Finish by ' + iso(latest) + ', the last available workday. ';
   const plan = {
-    facts: [['Start by', iso(origin)], ['Workdays', calendar.length], ['Critical tasks', tight.length]],
-    advice: 'Protect ' + tight[0][0] + ' first. Critical tasks have no spare workdays. Slack on dependent tasks can overlap.'
+    facts: [['Start by', iso(origin)], ['Workdays', calendar.length], ['Critical tasks', tight.length], ['Finish by',iso(latest)]],
+    advice: shift + 'Protect ' + tight[0][0] + ' first. Critical tasks have no spare workdays. Slack on dependent tasks can overlap.'
   };
   if (view === 'float') return {
     plan, summary: tight.length + ' of ' + sorted.length + ' tasks have zero slack.',
