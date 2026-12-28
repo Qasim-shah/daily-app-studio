@@ -10,15 +10,16 @@ function add(parent, tag, text, className) {
   return node;
 }
 
-// The file input remains the source of truth. Only remove files from this
-// selection and keep the last list available for a single undo.
-function fileReview(input) {
+// The file input remains the source of truth. Remove files from this
+// selection by default. Batch tools can also opt in to additions and moves.
+function fileReview(input, limit) {
   const details = add(input.parentElement, 'details', '', 'file-review');
   const summary = add(details, 'summary');
   const list = add(details, 'ol');
   const undo = add(details, 'button', 'Undo removal', 'secondary');
   undo.type = 'button';
   let prior, expected;
+  if (limit) return batchReview(input, details, summary, list, undo, limit);
   function select(files) {
     try {
       const transfer = new DataTransfer();
@@ -58,8 +59,102 @@ function fileReview(input) {
   return refresh;
 }
 
-export function session(form, status, example, inputs, detail, summary, keepSession) {
-  const lists = [...inputs.values()].filter(el => el.type === 'file').map(fileReview);
+// Keep file identity and order. Equal names can refer to different files.
+function batchReview(input, details, summary, list, undo, limit) {
+  const picker = add(document.body, 'input', '', 'append-picker');
+  picker.type = 'file';
+  picker.multiple = true;
+  picker.accept = input.accept;
+  picker.hidden = true;
+  picker.setAttribute('aria-label', 'Choose more files');
+  const append = add(details, 'button', 'Add files', 'secondary add-files');
+  append.type = 'button';
+  append.onclick = () => picker.click();
+  undo.classList.add('undo-files');
+  undo.textContent = 'Undo last change';
+  const message = add(details, 'p', '', 'help batch-message');
+  message.setAttribute('role', 'status');
+  let previous, expected;
+  const files = () => Array.from(input.files);
+  const same = (a, b) => b && a.length === b.length && a.every((file, i) => file === b[i]);
+
+  function replace(next, notice, restoring = false) {
+    const prior = files();
+    try {
+      const selection = new DataTransfer();
+      for (const file of next) selection.items.add(file);
+      if (!same(Array.from(selection.files), next)) throw Error();
+      input.files = selection.files;
+    } catch {
+      message.textContent = 'Selection unchanged. Use the main file chooser to replace it.';
+      return false;
+    }
+    previous = restoring ? null : prior;
+    expected = next;
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+    message.textContent = notice;
+    return true;
+  }
+
+  picker.oninput = event => event.stopPropagation();
+  picker.onchange = event => {
+    event.stopPropagation();
+    const more = Array.from(picker.files);
+    picker.value = '';
+    if (!more.length) return;
+    const next = files().concat(more);
+    if (next.length > limit) {
+      message.textContent = 'Selection unchanged. This tool has a limit of '+limit+' files.';
+      return;
+    }
+    if (replace(next, 'Added '+more.length+'. Total selected: '+next.length+'.')) undo.focus();
+  };
+  undo.onclick = () => {
+    if (previous && same(files(), expected) && replace(previous, 'Previous selection restored.', true)) summary.focus();
+  };
+  function render() {
+    const selected = files();
+    if (!same(selected, expected)) {
+      previous = expected = null;
+      message.textContent = '';
+    }
+    details.hidden = !selected.length && !previous;
+    undo.hidden = !previous;
+    summary.textContent = selected.length+' of '+limit+' selected · '+bytes(selected.reduce((sum,f) => sum+f.size,0))+' · Edit list';
+    list.replaceChildren();
+    selected.forEach((file, i) => {
+      const row = add(list, 'li');
+      add(row, 'span', (i+1)+'. '+file.name+' · '+bytes(file.size));
+      const actions = add(row, 'div', '', 'batch-moves');
+      for (const [label, step] of [['Up',-1],['Down',1],['Remove',0]]) {
+        const button = add(actions, 'button', label, 'secondary move-'+label.toLowerCase());
+        button.type = 'button';
+        button.setAttribute('aria-label', label+' file '+(i+1)+' — '+file.name);
+        const target = i+step;
+        button.disabled = target < 0 || target >= selected.length;
+        button.onclick = () => {
+          if (!same(files(), selected)) return render();
+          const next = selected.slice();
+          next.splice(i,1);
+          if (!step) {
+            if (replace(next, 'Removed '+file.name+'.')) undo.focus();
+            return;
+          }
+          next.splice(target,0,file);
+          if (!replace(next, 'Moved '+file.name+' to position '+(target+1)+'.')) return;
+          const current = list.children[target];
+          const repeat = current.querySelector('.move-'+label.toLowerCase());
+          (repeat.disabled ? current.querySelector('button:enabled') : repeat).focus();
+        };
+      }
+    });
+  }
+  render();
+  return render;
+}
+
+export function session(form, status, example, inputs, detail, summary, keepSession, limit) {
+  const lists = [...inputs.values()].filter(el => el.type === 'file').map(input => fileReview(input, limit));
   let revision = 0;
   function change(){
     revision++;

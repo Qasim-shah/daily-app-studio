@@ -22,3 +22,9 @@
 @media print { .file-review, .session-extra button, .row-export { display: none; } }
 
 .results .study-records tr[hidden] { display: none !important; }
+
+.file-review .batch-moves { display:flex; flex-wrap:wrap; gap:.35rem; }
+.file-review .batch-moves button { padding-inline:.7rem; min-width:44px; }
+.file-review .batch-moves button:disabled { opacity:.48; cursor:default; }
+.file-review .batch-message:empty { display:none; }
+.file-review .undo-files { margin:0 .4rem .4rem 0; }
