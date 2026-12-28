@@ -115,6 +115,103 @@ function textEditor(field){
  const actions=node('div','ds-editor-actions');actions.append(stat,apply);
  draft.addEventListener('input',update);update();modal.append(draft,actions);modal.showModal();draft.focus();
 }
+// Input history is held in memory only. Never persist file handles or drafts.
+function inputHistory(fields,box,warning){
+ const past=[],future=[];
+ let last=null;
+ const note=node('span','restore-count');
+ const back=action('Restore previous inputs','back',()=>move(past,future));
+ const forward=action('Redo','',()=>move(future,past));
+ forward.classList.add('restore-next');
+ const forget=action('Dismiss','',()=>{discard();run.focus()});
+ box.append(note,back,forward,forget);
+ function refresh(){
+  back.disabled=!past.length;
+  forward.disabled=!future.length;
+  note.textContent=past.length+' earlier · '+future.length+' later · This tab only';
+  box.hidden=!past.length&&!future.length;
+ }
+ function discard(){
+  past.length=future.length=0;
+  last=null;
+  refresh();
+ }
+ function capture(){
+  return fields.map(el=>{
+   if(el.type==='file'){
+    const transfer=new DataTransfer();
+    for(const file of el.files)transfer.items.add(file);
+    if(transfer.files.length!==el.files.length)throw Error();
+    return transfer.files;
+   }
+   return ['checkbox','radio'].includes(el.type)?el.checked:el.value;
+  });
+ }
+ function equal(a,b){
+  return !!b&&a.every((value,i)=>fields[i].type==='file'?
+   value.length===b[i].length&&Array.from(value).every((file,j)=>file===b[i][j]):value===b[i]);
+ }
+ function problem(){
+  const message='Could not back up these inputs. Keep your current selection and try again.';
+  const status=$('#form-status');
+  if(status)status.textContent=message;
+  announce(message);
+ }
+ function before(event){
+  let current;
+  try{current=capture()}catch{
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   problem();
+   return;
+  }
+  // Repeated example clicks must not push copies over a real draft.
+  if(!equal(current,last)||!past.length){
+   if(!equal(current,past.at(-1)))past.push(current);
+   if(past.length>5)past.splice(1,1);
+  }
+  future.length=0;
+  refresh();
+  warning();
+ }
+ function after(){
+  try{last=capture()}catch{last=null}
+ }
+ function apply(snapshot){
+  fields.forEach((el,i)=>{
+   if(el.type==='file')el.files=snapshot[i];
+   else if(['checkbox','radio'].includes(el.type))el.checked=snapshot[i];
+   else el.value=snapshot[i];
+  });
+ }
+ function move(from,to){
+  if(!from.length)return;
+  let current;
+  try{current=capture()}catch{problem();return}
+  const target=from.at(-1);
+  try{apply(target)}catch{
+   try{apply(current)}catch{}
+   problem();
+   return;
+  }
+  to.push(current);
+  from.pop();
+  last=null;
+  firstField()?.dispatchEvent(new Event('input',{bubbles:true}));
+  refresh();
+  const status=$('#form-status');
+  if(status)status.textContent='Inputs restored. Check settings before running again.';
+  announce('Inputs restored.');
+  firstField()?.focus();
+ }
+ for(const button of [sample,clear]){
+  button?.addEventListener('click',before,true);
+  button?.addEventListener('click',after);
+ }
+ window.addEventListener('pagehide',discard);
+ refresh();
+}
+
 function enhance(){
  let prior=null,stale=false,hasResult=!regular,revision=0,submitted=0;
  const fields=Array.from(input.querySelectorAll('textarea,select,input'));
@@ -156,6 +253,9 @@ function enhance(){
  }
  const box=node('div','ds-restore');box.hidden=true;box.setAttribute('role','status');
  input.append(box);
+ if(document.documentElement.dataset.inputHistory==='tab'){
+  inputHistory(fields,box,warning);
+ }else{
  const undo=action('Restore previous inputs','back',()=>{
   if(!prior)return;
   for(const [el,value]of prior){
@@ -184,6 +284,7 @@ function enhance(){
  sample?.addEventListener('click',beforeReset,true);
  clear?.addEventListener('click',beforeReset,true);
  window.addEventListener('pagehide',()=>{prior=null;box.hidden=true});
+ }
  for(const field of fields.filter(f=>f.tagName==='TEXTAREA')){
   const expand=action('Expand','expand',()=>textEditor(field));expand.classList.add('ds-expand');
   const label=field.labels?.[0];

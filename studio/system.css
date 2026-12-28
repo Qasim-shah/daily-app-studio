@@ -168,3 +168,8 @@ button.ds-button.ds-solid,button.ds-button.ds-solid:hover:enabled{background:var
 .ds-regular .table-scroll,.ds-tool .ds-sheet{scrollbar-color:var(--line) transparent}
 .ds-parcel{--ds-deep:#194e42}
 @media(max-width:760px){.ds-tool .ds-related a,.ds-tool .ds-expand{min-height:39px}}
+
+[data-input-history] .ds-restore { border-inline-start:3px solid var(--ds-muted); padding:8px 0 8px 12px; }
+[data-input-history] .ds-restore .restore-count { flex:1 0 100%; font-size:14px; line-height:1.55; font-variant-numeric:tabular-nums; }
+[data-input-history] .ds-restore .ds-button { min-height:44px; white-space:normal; max-width:100%; }
+[data-input-history] .ds-restore .ds-button:disabled { opacity:.48; cursor:default; }
