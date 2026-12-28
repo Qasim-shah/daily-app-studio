@@ -88,35 +88,59 @@ const workflows = [
 const checklist=$('#ds-workflow'), chooser=$('#ds-route'), steps=$('#ds-steps'), progress=$('#ds-progress');
 const bySlug=new Map(data.map(a=>[a.slug,a]));
 const memory=new Map();
-let local=true;
 const prefix='daily-studio.check.v1.';
-function checked(slug){
- if(local)try{return localStorage.getItem(prefix+slug)==='1'}catch{local=false}
- return memory.get(slug)===true;
+const activeKey='daily-studio.current-checklist.v1';
+const next=$('#ds-next'), meter=$('#ds-meter'), build=$('#ds-build');
+let local=true;
+function checked(key){
+ if(local)try{return localStorage.getItem(key)==='1'}catch{local=false}
+ return memory.get(key)===true;
 }
 function describeProgress(){
- const boxes=steps.querySelectorAll('input');
- const count=Array.from(boxes).filter(box=>box.checked).length;
- progress.textContent=count+' of '+boxes.length+' done'+(count===boxes.length?' · Checklist complete':'');
- $('#ds-retention').textContent=local?'Checks stay in this browser. Each tool opens in a new tab.':'Checks last on this page only. Each tool opens in a new tab.';
+ const boxes=Array.from(steps.querySelectorAll('input'));
+ const count=boxes.filter(box=>box.checked).length;
+ const remaining=boxes.find(box=>!box.checked);
+ const link=remaining?.nextElementSibling;
+ progress.textContent=!boxes.length?'No tools pinned':count+' of '+boxes.length+' done'+(!remaining?' · Checklist complete':'');
+ build.hidden=Boolean(boxes.length);
+ meter.hidden=!boxes.length;
+ meter.max=boxes.length || 1;
+ meter.value=count;
+ next.hidden=!link;
+ if(link){
+  next.href=link.href;
+  next.textContent='Next · '+link.querySelector('strong').textContent;
+  next.append(icon('launch'));
+ }else{
+  next.removeAttribute('href');
+  next.replaceChildren();
+ }
+ const help=chooser.value==='pins'?'Star tools in the library to add them here. Check marks are separate from the templates. ':'';
+ $('#ds-retention').textContent=help+(local?'Checks stay in this browser.':'Checks last on this page only.')+' Tools open in a new tab.';
 }
 function renderSteps(){
- const selected=workflows[Number(chooser.value)];
+ const personal=chooser.value==='pins';
+ const selected=personal ? data.filter(a=>pinned(a.slug)).map(a=>[a.slug,a.topic]) : workflows[Number(chooser.value)]?.[1];
  if(!selected)return;
+ const focus=document.activeElement;
+ const slugBefore=steps.contains(focus) ? focus.closest('li')?.dataset.slug : null;
+ const part=focus?.tagName==='A'?'a':'input';
  steps.replaceChildren();
- for(const [slug,label] of selected[1]){
-  const item=node('li'), check=node('input'), link=node('a'), description=node('span','',label);
+ for(const [slug,label] of selected){
   const tool=bySlug.get(slug);
   if(!tool)continue;
+  const key=prefix+(personal?'pins.':'')+slug;
+  const item=node('li'), check=node('input'), link=node('a'), description=node('span','',label);
+  item.dataset.slug=slug;
   check.type='checkbox';
   check.setAttribute('aria-label','Complete '+tool.title);
-  check.checked=checked(slug);
-  memory.set(slug,check.checked);
+  check.checked=checked(key);
+  memory.set(key,check.checked);
   check.addEventListener('change',()=>{
-   memory.set(slug,check.checked);
+   memory.set(key,check.checked);
    if(local)try{
-    if(check.checked)localStorage.setItem(prefix+slug,'1');
-    else localStorage.removeItem(prefix+slug);
+    if(check.checked)localStorage.setItem(key,'1');
+    else localStorage.removeItem(key);
    }catch{local=false}
    describeProgress();
   });
@@ -128,16 +152,35 @@ function renderSteps(){
   steps.append(item);
  }
  describeProgress();
+ if(slugBefore){
+  const row=Array.from(steps.children).find(item=>item.dataset.slug===slugBefore);
+  (row?.querySelector(part)||chooser).focus({preventScroll:true});
+ }else if((focus===next&&next.hidden)||(focus===build&&build.hidden))chooser.focus({preventScroll:true});
 }
 workflows.forEach(([title,pairs],index)=>{
  if(pairs.every(([slug])=>bySlug.has(slug)))chooser.add(new Option(title,String(index)));
 });
-checklist.hidden=!chooser.length;
-chooser.addEventListener('change',renderSteps);
-checklist.addEventListener('toggle',()=>{if(checklist.open)renderSteps()});
-window.addEventListener('storage',event=>{
- if(!local || !checklist.open || (event.key && !event.key.startsWith(prefix)))return;
- const focused=steps.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
+chooser.add(new Option('My pinned tools','pins'));
+checklist.hidden=false;
+try{
+ const saved=localStorage.getItem(activeKey);
+ if(Array.from(chooser.options).some(o=>o.value===saved))chooser.value=saved;
+}catch{local=false}
+chooser.addEventListener('change',()=>{
+ try{localStorage.setItem(activeKey,chooser.value)}catch{local=false}
  renderSteps();
- if(focused)Array.from(steps.querySelectorAll('input')).find(el=>el.getAttribute('aria-label')===focused)?.focus({preventScroll:true});
 });
+build.onclick=()=>{
+ query.value=topic.value='';
+ onlyPins=false;
+ topic.onchange();
+ query.focus();
+};
+checklist.addEventListener('toggle',()=>{if(checklist.open)renderSteps()});
+document.addEventListener('studio-pins',()=>{
+ if(checklist.open&&chooser.value==='pins')renderSteps();
+});
+window.addEventListener('storage',event=>{
+ if(local&&checklist.open&&(!event.key||event.key.startsWith(prefix)))renderSteps();
+});
+window.addEventListener('pageshow',event=>{if(event.persisted&&checklist.open)renderSteps()});

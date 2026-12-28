@@ -27,10 +27,15 @@
   <select id="ds-sort" aria-label="Sort tools"><option value="catalog">Newest first</option><option value="abc">Name, A–Z</option><option value="cba">Name, Z–A</option></select>
  </div>
  <details id="ds-workflow" hidden>
-  <summary>Task checklists <span>Follow a project step by step</span></summary>
+  <summary>Task checklists <span>Use a template or your pinned tools</span></summary>
   <div class="ds-route-head">
    <select id="ds-route" aria-label="Choose a task"></select>
    <p id="ds-progress" role="status"></p>
+  </div>
+  <div class="ds-resume">
+   <progress id="ds-meter" aria-label="Checklist progress" max="1" value="0"></progress>
+   <a id="ds-next" target="_blank" rel="noopener" hidden></a>
+   <button type="button" id="ds-build" hidden>Find tools to pin</button>
   </div>
   <ol id="ds-steps" aria-label="Task steps"></ol>
   <p id="ds-retention"></p>

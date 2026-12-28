@@ -79,3 +79,14 @@
 #ds-steps input:checked + a strong { text-decoration:line-through; }
 #ds-retention { font-size:.86rem; margin:.7rem 0 1rem; }
 @media(max-width:600px){ #ds-workflow summary span { display:none; } #ds-route { width:100%; } }
+.ds-resume{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:.85rem 0}
+#ds-meter{flex:1 1 9rem;min-width:0;height:10px;accent-color:#14513e}
+#ds-next,#ds-build{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:44px;max-width:100%;border:0;padding:.65rem 1rem;border-radius:10px;background:#174e42;color:#fff;font:600 .95rem/1.35 var(--ds-face);overflow-wrap:anywhere;text-decoration:none;cursor:pointer}
+#ds-next:hover,#ds-build:hover{background:#103d34;text-decoration:underline}
+#ds-steps a{min-width:0}
+#ds-steps input,#ds-steps a,#ds-next,#ds-route{scroll-margin-top:148px}
+@media(max-width:600px){
+ #ds-next,#ds-build,#ds-meter{width:100%}
+ #ds-steps{grid-template-columns:minmax(0,1fr)}
+ #ds-workflow{padding-inline:.75rem}
+}
