@@ -1,9 +1,55 @@
 const key='daily-studio.pins.v1';
-let pins=new Set(),writable=true;
-try {
-  const stored=JSON.parse(localStorage.getItem(key)||'[]');
-  if(Array.isArray(stored)) pins=new Set(stored.filter(name=>typeof name==='string'));
-} catch { writable=false; }
+// Only replay edits made here. A different tab may have saved other pins.
+const pendingPins=new Map();
+let pins=new Set(),recovery,lastButton;
+function readPins(){
+ const raw=localStorage.getItem(key);
+ const value=raw===null?[]:JSON.parse(raw);
+ if(!Array.isArray(value)||value.some(name=>typeof name!=='string'))throw new Error('Invalid pin list');
+ return new Set(value);
+}
+try{pins=readPins()}catch{/* A later edit must re-read before writing. */}
+function mergePins(saved){
+ for(const [slug,on] of pendingPins){
+  if(on)saved.add(slug);else saved.delete(slug);
+ }
+ return saved;
+}
+function showRetry(readFailed){
+ if(!recovery){
+  recovery=node('div','ds-pin-recovery ds-shell');
+  const status=node('span');
+  status.setAttribute('role','status');
+  const retry=action('Retry saving pins','',()=>{
+   if(!savePins())return;
+   announce('Pins saved in this browser.');
+   const target=lastButton?.isConnected?lastButton:document.querySelector('#ds-pins');
+   target?.focus();
+  });
+  retry.classList.add('ds-pin-retry');
+  recovery.append(status,retry);
+  document.querySelector('.ds-mast').after(recovery);
+ }
+ const count=pendingPins.size;
+ recovery.firstChild.textContent=count+(count===1?' unsaved pin change. ':' unsaved pin changes. ')+
+  (readFailed?'Could not read saved pins. Nothing was overwritten.':'Retry before leaving this page.');
+}
+function savePins(){
+ let readFailed=true;
+ try{
+  pins=mergePins(readPins());
+  readFailed=false;
+  localStorage.setItem(key,JSON.stringify([...pins]));
+  pendingPins.clear();
+  recovery?.remove();
+  recovery=null;
+ }catch{
+  mergePins(pins);
+  showRetry(readFailed);
+ }
+ refreshPins();
+ return !pendingPins.size;
+}
 const icons={
  brand:'M4 5h16M4 12h10M4 19h13',
  star:'M12 2.8l2.9 5.9 6.6 1-4.8 4.6 1.2 6.6-5.9-3.1-5.9 3.1 1.2-6.6-4.8-4.6 6.6-1Z',
@@ -37,10 +83,10 @@ export function announce(message){
 }
 export function pinButton(item,compact=false){
  const button=action('','star',()=>{
-   if (pinned(item.slug)) pins.delete(item.slug); else pins.add(item.slug);
-   try{localStorage.setItem(key,JSON.stringify([...pins]));writable=true;}catch{writable=false;}
-   render();document.dispatchEvent(new Event('studio-pins'));
-   announce((pinned(item.slug)?'Pinned ':'Unpinned ')+item.title+(writable?'':' · This page only'));
+   lastButton=button;
+   pendingPins.set(item.slug,!pinned(item.slug));
+   const saved=savePins();
+   announce((pinned(item.slug)?'Pinned ':'Unpinned ')+item.title+(saved?'':' · Unsaved. Retry saving pins at the top of this page.'));
  });
  function render(){
    const on=pinned(item.slug);
@@ -52,11 +98,7 @@ export function pinButton(item,compact=false){
  button.dataset.studioPin=item.slug;
  render();return button;
 }
-function reconcile(){
- try{
-   const list=JSON.parse(localStorage.getItem(key)||'[]');
-   if(!Array.isArray(list)||!writable)return;
-   pins=new Set(list.filter(name=>typeof name==='string'));
+function refreshPins(){
    for(const b of document.querySelectorAll('[data-studio-pin]')){
     const active=pinned(b.dataset.studioPin);
     b.setAttribute('aria-pressed',String(active));
@@ -64,7 +106,10 @@ function reconcile(){
     b.title=(active?'Unpin ':'Pin ')+b.getAttribute('aria-label').slice(4);
    }
    document.dispatchEvent(new Event('studio-pins'));
- }catch{}
+}
+function reconcile(){
+ try{pins=mergePins(readPins())}catch{return}
+ refreshPins();
 }
 window.addEventListener('storage',event=>{if(event.key===key||event.key===null)reconcile()});
 window.addEventListener('pageshow',event=>{if(event.persisted)reconcile()});
