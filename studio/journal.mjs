@@ -5,10 +5,12 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
  const root=host.attachShadow({mode:'open'}),sheet=document.createElement(css?'link':'style');
  if(css){sheet.rel='stylesheet';sheet.href=css}else sheet.textContent=style;
  const ui=document.createElement('details');
- ui.innerHTML='<summary><b></b><span>0 / 8</span></summary><main><p class="intro"></p><label>Snapshot name<input maxlength="72" autocomplete="off"></label><label class="reflect">Observation<textarea maxlength="1200" rows="2" placeholder="What changed? What would you try next?"></textarea></label><label class="rating">Self-check<select><option>Practicing</option><option>Revisit</option><option>Confident</option></select></label><nav><button class="primary save">Capture snapshot</button><button class="export">Export JSON</button></nav><p class="notice" role="status"></p><section hidden><div class="line"><label>Reference<select class="left"></select></label><label>Compare with<select class="right"></select></label></div><nav><button class="repeat">Restore reference</button><button class="delta" aria-pressed="false">Changes only</button><button class="remove">Remove reference</button></nav><p class="total"></p><div class="output" role="region" aria-label="Snapshot comparison" tabindex="0"><table><thead></thead><tbody></tbody></table></div></section></main>';
+ ui.innerHTML='<summary><b></b><span>0 / 8</span></summary><main><p class="intro"></p><label>Snapshot name<input maxlength="72" autocomplete="off"></label><label class="reflect">Observation<textarea maxlength="1200" rows="2" placeholder="What changed? What would you try next?"></textarea></label><label class="rating">Self-check<select><option>Practicing</option><option>Revisit</option><option>Confident</option></select></label><nav><button class="primary save">Capture snapshot</button><button class="export">Export JSON</button></nav><div class="feedback"><p class="notice" role="status"></p><button class="undo" type="button" hidden>Undo removal</button></div><section hidden><div class="line"><label>Reference<select class="left"></select></label><label>Compare with<select class="right"></select></label></div><nav><button class="repeat">Restore reference</button><button class="delta" aria-pressed="false">Changes only</button><button class="remove">Remove reference</button></nav><p class="total"></p><div class="output" role="region" aria-label="Snapshot comparison" tabindex="0"><table><thead></thead><tbody></tbody></table></div></section></main>';
  root.append(sheet,ui);anchor[position](host);
  const $=s=>ui.querySelector(s),note=$('textarea'),label=$('input'),rating=$('.rating select'),left=$('.left'),right=$('.right'),save=$('.save'),repeat=$('.repeat'),delta=$('.delta'),msg=$('.notice');
- const records=[];let seq=0,changes=false;
+ const records=[],undo=$('.undo');
+ let seq=0,changes=false,removed=null;
+ function forgetRemoval(){removed=null;undo.hidden=true}
  $('b').textContent=title;
  $('.intro').textContent=hint+' Keep up to eight snapshots on this page until you leave. JSON includes entered values and result excerpts. File attachments are omitted.';
  $('.rating').hidden=!review;
@@ -19,7 +21,7 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
  const create=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
  const option=t=>t.id+' · '+t.name;
  function display(){
-   const a=records[+left.value],b=records[+right.value];
+   const a=records[left.selectedIndex],b=records[right.selectedIndex];
    if(!a)return;
    const rows=s=>[['Observation',s.note],...(review?[['Self-check',s.rating]]:[]),...s.inputs.map(x=>[x.label,x.display]),...s.results];
    function map(s){
@@ -44,16 +46,20 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
    delta.hidden=right.parentNode.hidden=!b;
    repeat.hidden=!restore&&!a.inputs.length;
  }
- function draw(){
+ function draw(reference=records[left.selectedIndex],comparison=records.at(-1)){
    $('summary span').textContent=records.length+' / 8';$('section').hidden=!records.length;
    $('.export').disabled=!records.length;save.disabled=records.length>=8;
    label.placeholder=(name||'Run')+' '+(seq+1);
    for(const s of [left,right])s.replaceChildren(...records.map((r,i)=>new Option(option(r),i)));
-   if(records.length>1)right.selectedIndex=records.length-1;else right.selectedIndex=-1;
-   left.selectedIndex=0;
+   left.selectedIndex=reference?records.indexOf(reference):0;
+   if(left.selectedIndex<0&&records.length)left.selectedIndex=0;
+   right.selectedIndex=records.indexOf(comparison);
+   if(right.selectedIndex<0||left.selectedIndex===right.selectedIndex){
+    right.selectedIndex=records.findIndex((_,i)=>i!==left.selectedIndex);
+   }
    if(records.length)display();else{$('tbody').replaceChildren();$('thead').replaceChildren()}
  }
- function clear(){records.length=0;seq=0;draw();label.value=note.value=msg.textContent='';rating.selectedIndex=0}
+ function clear(){forgetRemoval();changes=false;delta.setAttribute('aria-pressed','false');records.length=0;seq=0;draw();label.value=note.value=msg.textContent='';rating.selectedIndex=0}
  save.onclick=()=>{
   if(!enabled()){msg.textContent='Wait for the current calculation to finish.';return}
   const nodes=Array.from(fields()).filter(f=>!['password','hidden','submit','button'].includes(f.type));
@@ -81,12 +87,38 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
    }
    if(restore)restore(record);if(rerun&&!rerun.disabled)rerun.click();
   }});
-  records.push(record);label.value=note.value='';rating.selectedIndex=0;onSave(record);draw();msg.textContent='Captured '+option(record)+'.';
+  forgetRemoval();records.push(record);label.value=note.value='';rating.selectedIndex=0;onSave(record);draw();msg.textContent='Captured '+option(record)+'.';
  };
- left.onchange=right.onchange=display;
+ left.onchange=right.onchange=event=>{
+  if(records.length>1&&left.selectedIndex===right.selectedIndex){
+   const other=event.target===left?right:left;
+   other.selectedIndex=records.findIndex((_,i)=>i!==event.target.selectedIndex);
+   msg.textContent='Showing two different snapshots. '+(other===right?'Comparing with ':'Reference set to ')+option(records[other.selectedIndex])+'.';
+  }
+  display();
+ };
  delta.onclick=()=>{changes=!changes;delta.setAttribute('aria-pressed',String(changes));display()};
  repeat.onclick=()=>{const r=records[+left.value];if(!enabled()){msg.textContent='Wait for the current calculation to finish.';return}r.apply();msg.textContent='Restored controls for '+option(r)+'.'};
- $('.remove').onclick=()=>{records.splice(+left.value,1);draw();msg.textContent='Removed reference.';left.focus()};
+ $('.remove').onclick=()=>{
+  const index=left.selectedIndex;
+  if(index<0)return;
+  const comparison=records[right.selectedIndex];
+  const [record]=records.splice(index,1);
+  removed={index,record,comparison};
+  draw(records.find(r=>r!==comparison)||records[0],comparison);
+  msg.textContent='Removed '+option(record)+'. Undo before capturing or removing another snapshot.';
+  undo.hidden=false;
+  undo.focus();
+ };
+ undo.onclick=()=>{
+  if(!removed)return;
+  const {index,record,comparison}=removed;
+  forgetRemoval();
+  records.splice(index,0,record);
+  draw(record,comparison);
+  msg.textContent='Recovered '+option(record)+'.';
+  left.focus();
+ };
  $('.export').onclick=()=>{
   const blob=new Blob([JSON.stringify({version:1,title:document.title,records},null,2)],{type:'application/json'});
   const a=create('a','');a.download=(document.title.replace(/[^a-z0-9]+/gi,'-').slice(0,50)||'lab')+'-snapshots.json';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
