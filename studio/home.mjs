@@ -27,7 +27,11 @@ const cards=data.map(a=>{
  return [a,card];
 });
 $('#ds-caption').textContent=data.length+' browser tools across '+topics.length+' categories. Pin the ones you use most.';
+const resetView=node('button','ds-button ds-reset-view','Reset view');
+resetView.type='button';
+$('#status').before(resetView);
 function update(){
+ resetView.hidden=!query.value&&!topic.value&&!onlyPins&&sort.value==='catalog';
  let items=search(data,query.value).filter(a=>(!topic.value||a.topic===topic.value)&&(!onlyPins||pinned(a.slug)));
  if(sort.value!=='catalog')items.sort((a,b)=>a.title.localeCompare(b.title,'en')*(sort.value==='abc'?1:-1));
  const visible=new Map(cards),count=data.filter(a=>pinned(a.slug)).length;
@@ -46,9 +50,19 @@ function update(){
  empty.querySelector('p').textContent=onlyPins&&count===0?'Select the star on a tool to pin it here.':'No matching tools. Try another search or category.';
 }
 query.addEventListener('input',update);
-sort.onchange=update;topic.onchange=()=>{history.replaceState(null,'',location.pathname+(topic.value?'?topic='+encodeURIComponent(topic.value):''));update()};
+sort.onchange=update;topic.onchange=()=>{try{
+ const url=new URL(location.href);
+ if(topic.value)url.searchParams.set('topic',topic.value);else url.searchParams.delete('topic');
+ history.replaceState(history.state,'',url);
+ }catch{/* Filtering should still work if history access is blocked. */}
+ update()};
 all.onclick=()=>{onlyPins=false;update()};pins.onclick=()=>{onlyPins=true;update()};
-$('#ds-clear').onclick=()=>{query.value='';topic.value='';onlyPins=false;topic.onchange();query.focus()};
+function resetLibrary(){
+ query.value='';topic.value='';onlyPins=false;sort.value='catalog';
+ topic.onchange();query.focus();
+}
+resetView.onclick=resetLibrary;
+$('#ds-clear').onclick=resetLibrary;
 document.addEventListener('studio-pins',update);
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!['SELECT','INPUT'].includes(e.target.tagName)){e.preventDefault();query.focus()}

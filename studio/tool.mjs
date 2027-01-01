@@ -22,10 +22,28 @@ function showFinder(){
  const q=node('input','ds-finder');q.type='search';q.placeholder='Name, task or file type';q.autocomplete='off';
  q.setAttribute('aria-label','Find a tool');q.autofocus=true;
  const detail=node('p','ds-sub','Opens in a new tab to keep your current work intact.');
+ const candidates=library.filter(a=>a.slug!==slug);
+ const controls=node('div','ds-finder-controls');
+ const topic=node('select','ds-finder-topic');
+ topic.setAttribute('aria-label','Filter by category');
+ topic.add(new Option('All categories',''));
+ for(const title of [...new Set(candidates.map(a=>a.topic))].sort())topic.add(new Option(title,title));
+ let pinsOnly=false;
+ const pins=action('Pinned','star',()=>{pinsOnly=!pinsOnly;show()});
+ pins.classList.add('ds-only-pins');
+ const reset=action('Reset filters','',()=>{
+  q.value=topic.value='';pinsOnly=false;show();q.focus();
+ });
+ reset.classList.add('ds-reset-view');
+ const meta=node('div','ds-finder-meta');
+ controls.append(topic,pins);
  const links=node('div','ds-hits');
  const status=node('p','ds-count');status.setAttribute('role','status');
  function show(){
-  const options=search(library.filter(a=>a.slug!==slug),q.value);
+  const options=search(candidates,q.value).filter(a=>(!topic.value||topic.value===a.topic)&&(!pinsOnly||pinned(a.slug)));
+  pins.setAttribute('aria-pressed',String(pinsOnly));
+  reset.hidden=!q.value&&!topic.value&&!pinsOnly;
+  const focused=links.contains(document.activeElement)?document.activeElement.href:null;
   const order=a=>pinned(a.slug)?0:a.topic===item.topic?1:2;
   options.sort((a,b)=>order(a)-order(b)||a.title.localeCompare(b.title));
   links.replaceChildren();links.scrollTop=0;
@@ -34,7 +52,8 @@ function showFinder(){
    const label=node('div');label.append(node('b','',a.title),node('small','',a.topic));
    row.append(label,icon(pinned(a.slug)?'star':'launch'));links.append(row);
   }
-  status.textContent=options.length?options.length+' '+(options.length===1?'match':'matches'):'No matching tools. Try a shorter search.';
+  status.textContent=options.length?options.length+' '+(options.length===1?'match':'matches'):pinsOnly?'No other pinned tools match. Try resetting the filters.':'No matching tools. Try resetting the filters.';
+  if(focused)(Array.from(links.children).find(a=>a.href===focused)||q).focus();
  }
  q.addEventListener('input',show);
  q.addEventListener('keydown',e=>{if(e.isComposing)return;
@@ -46,7 +65,11 @@ function showFinder(){
   if(e.key==='ArrowDown'){e.preventDefault();e.target.nextElementSibling?.focus()}
   if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||q).focus()}
  });
- modal.append(q,status,links,detail);show();modal.showModal();q.focus();
+ topic.addEventListener('change',show);
+ document.addEventListener('studio-pins',show);
+ modal.addEventListener('close',()=>document.removeEventListener('studio-pins',show),{once:true});
+ meta.append(status,reset);
+ modal.append(q,controls,meta,links,detail);show();modal.showModal();q.focus();
 }
 function nav(){
  document.body.classList.add('ds-tool',regular?'ds-regular':pair?'ds-parcel':'ds-custom');
