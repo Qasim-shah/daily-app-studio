@@ -27,3 +27,10 @@ th{font-weight:640}thead th{background:var(--tint);color:var(--accent)}td div{ma
 .feedback .notice{flex:1 1 200px;min-width:0;margin:5px 0}
 button.undo{background:var(--tint);color:var(--accent);border-color:var(--accent);min-height:44px}
 @media(max-width:420px){button.undo{width:100%}}
+
+#report-box{padding:12px;margin:12px 0;background:var(--tint);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+#report-box>*{min-width:0;margin:0}
+#report-box .report-label,#report-box nav,#report-box p{grid-column:1/-1}
+#report-box textarea{min-height:124px;max-height:42vh;overflow:auto;font:400 16px/1.45 system-ui,sans-serif}
+#report-box button{min-height:44px}
+@media print{#report-box{display:none}}

@@ -5,7 +5,7 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
  const root=host.attachShadow({mode:'open'}),sheet=document.createElement(css?'link':'style');
  if(css){sheet.rel='stylesheet';sheet.href=css}else sheet.textContent=style;
  const ui=document.createElement('details');
- ui.innerHTML='<summary><b></b><span>0 / 8</span></summary><main><p class="intro"></p><label>Snapshot name<input maxlength="72" autocomplete="off"></label><label class="reflect">Observation<textarea maxlength="1200" rows="2" placeholder="What changed? What would you try next?"></textarea></label><label class="rating">Self-check<select><option>Practicing</option><option>Revisit</option><option>Confident</option></select></label><nav><button class="primary save">Capture snapshot</button><button class="export">Export JSON</button></nav><div class="feedback"><p class="notice" role="status"></p><button class="undo" type="button" hidden>Undo removal</button></div><section hidden><div class="line"><label>Reference<select class="left"></select></label><label>Compare with<select class="right"></select></label></div><nav><button class="repeat">Restore reference</button><button class="delta" aria-pressed="false">Changes only</button><button class="remove">Remove reference</button></nav><p class="total"></p><div class="output" role="region" aria-label="Snapshot comparison" tabindex="0"><table><thead></thead><tbody></tbody></table></div></section></main>';
+ ui.innerHTML='<summary><b></b><span>0 / 8</span></summary><main><p class="intro"></p><label>Snapshot name<input maxlength="72" autocomplete="off"></label><label class="reflect">Observation<textarea maxlength="1200" rows="2" placeholder="What changed? What would you try next?"></textarea></label><label class="rating">Self-check<select><option>Practicing</option><option>Revisit</option><option>Confident</option></select></label><nav><button class="primary save">Capture snapshot</button><button class="export">Export JSON</button><button class="inspect" aria-controls="report-box" aria-expanded="false">Copy snapshots</button></nav><div id="report-box" hidden><label>Include<select class="include"><option value="pair">Selected comparison</option><option value="reference">Reference only</option><option value="all">All snapshots</option></select></label><label>Format<select class="format"><option value="text">Readable text</option><option value="json">JSON</option></select></label><label class="report-label">Snapshot preview<textarea class="report-text" readonly rows="6" spellcheck="false"></textarea></label><nav><button class="select-report">Select all text</button><button class="close-report">Close preview</button></nav><p role="status" class="report-status"></p></div><div class="feedback"><p class="notice" role="status"></p><button class="undo" type="button" hidden>Undo removal</button></div><section hidden><div class="line"><label>Reference<select class="left"></select></label><label>Compare with<select class="right"></select></label></div><nav><button class="repeat">Restore reference</button><button class="delta" aria-pressed="false">Changes only</button><button class="remove">Remove reference</button></nav><p class="total"></p><div class="output" role="region" aria-label="Snapshot comparison" tabindex="0"><table><thead></thead><tbody></tbody></table></div></section></main>';
  root.append(sheet,ui);anchor[position](host);
  const $=s=>ui.querySelector(s),note=$('textarea'),label=$('input'),rating=$('.rating select'),left=$('.left'),right=$('.right'),save=$('.save'),repeat=$('.repeat'),delta=$('.delta'),msg=$('.notice');
  const records=[],undo=$('.undo');
@@ -20,10 +20,40 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
  const fieldName=(f,i)=>clean(f.getAttribute('aria-label')||f.labels?.[0]?.childNodes[0]?.textContent||f.placeholder||f.id||f.name).slice(0,70)||'Field '+(i+1);
  const create=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
  const option=t=>t.id+' · '+t.name;
+ const view=$('.inspect'),report=$('#report-box'),output=$('.report-text'),scope=$('.include'),format=$('.format'),info=$('.report-status');
+ const asJSON=records=>JSON.stringify({version:1,title:document.title,records},null,2);
+ const fieldsOf=s=>[['Observation',s.note],...(review?[['Self-check',s.rating]]:[]),...s.inputs.map(x=>[x.label,x.display]),...s.results];
+ function showReport(){
+  if(report.hidden)return;
+  const ref=records[left.selectedIndex],other=records[right.selectedIndex];
+  scope.options[0].disabled=!other;
+  if(!other&&scope.value==='pair')scope.value='reference';
+  const selected=scope.value==='all'?records:scope.value==='pair'?[ref,other]:[ref];
+  output.value=format.value==='json'?asJSON(selected):selected.map(r=>[
+    option(r),...fieldsOf(r).map(([k,v])=>k+': '+(v===''?'(blank)':v))
+  ].join('\n')).join('\n\n');
+  info.textContent=selected.length+(selected.length===1?' snapshot.':' snapshots.')+' Includes inputs and results, even in Changes only mode. Review before copying.';
+ }
+ function closeReport(){
+  report.hidden=true;output.value='';info.textContent='';
+  view.setAttribute('aria-expanded','false');view.textContent='Copy snapshots';
+ }
+ function openReport(fallback=false){
+  report.hidden=false;
+  scope.value=fallback?'all':right.selectedIndex<0?'reference':'pair';
+  format.value=fallback?'json':'text';
+  view.setAttribute('aria-expanded','true');view.textContent='Hide preview';
+  showReport();scope.focus();
+ }
+ scope.onchange=format.onchange=showReport;
+ view.onclick=()=>{if(report.hidden)openReport();else closeReport()};
+ $('.select-report').onclick=()=>{output.focus();output.select();info.textContent='Text selected. Use Copy to keep it.'};
+ $('.close-report').onclick=()=>{closeReport();view.focus()};
  function display(){
+   showReport();
    const a=records[left.selectedIndex],b=records[right.selectedIndex];
    if(!a)return;
-   const rows=s=>[['Observation',s.note],...(review?[['Self-check',s.rating]]:[]),...s.inputs.map(x=>[x.label,x.display]),...s.results];
+   const rows=fieldsOf;
    function map(s){
      const data=new Map();
      for(const [key,value] of rows(s)){let k=key,i=1;while(data.has(k))k=key+' ('+(++i)+')';data.set(k,value)}
@@ -48,6 +78,8 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
  }
  function draw(reference=records[left.selectedIndex],comparison=records.at(-1)){
    $('summary span').textContent=records.length+' / 8';$('section').hidden=!records.length;
+   view.disabled=!records.length;
+   if(!records.length)closeReport();
    $('.export').disabled=!records.length;save.disabled=records.length>=8;
    label.placeholder=(name||'Run')+' '+(seq+1);
    for(const s of [left,right])s.replaceChildren(...records.map((r,i)=>new Option(option(r),i)));
@@ -120,8 +152,17 @@ export function journal({anchor,position='after',title='Scenario notebook',hint,
   left.focus();
  };
  $('.export').onclick=()=>{
-  const blob=new Blob([JSON.stringify({version:1,title:document.title,records},null,2)],{type:'application/json'});
-  const a=create('a','');a.download=(document.title.replace(/[^a-z0-9]+/gi,'-').slice(0,50)||'lab')+'-snapshots.json';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  let url;
+  try{
+   const a=create('a','');
+   url=URL.createObjectURL(new Blob([asJSON(records)],{type:'application/json'}));
+   a.download=(document.title.replace(/[^a-z0-9]+/gi,'-').slice(0,50)||'lab')+'-snapshots.json';
+   a.href=url;a.click();
+  }catch{
+   openReport(true);
+   output.focus();output.select();
+   info.textContent='Download unavailable. Copy the selected JSON to keep all snapshots.';
+  }finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000)}
  };
  ui.addEventListener('keydown',e=>e.stopPropagation());
  addEventListener('pagehide',clear);init(clear);draw();return host
